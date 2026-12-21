@@ -12,6 +12,12 @@ class Settings:
     labels_file = Path(os.getenv("LABELS_FILE", "/config/labels.yml"))
     vocabulary_file = Path(os.getenv("VOCABULARY_FILE", "/config/vocabulary.yml"))
 
+    # Authentication (see auth.py). Without a valid password, nobody can log in.
+    auth_username = os.getenv("AUTH_USERNAME", "").strip()
+    auth_password = os.getenv("AUTH_PASSWORD", "")
+    api_token = os.getenv("API_TOKEN", "").strip()  # optional, for scripts
+    session_hours = int(os.getenv("SESSION_HOURS", "12"))
+
     # Business dictionary
     use_hotwords = os.getenv("USE_HOTWORDS", "1") == "1"
     hotwords_max_chars = int(os.getenv("HOTWORDS_MAX_CHARS", "450"))  # ~150 tokens

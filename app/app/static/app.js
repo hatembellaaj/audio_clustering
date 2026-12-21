@@ -4,6 +4,14 @@ const STATUS = { queued: "En attente", transcribing: "Transcription…", verifyi
 const SENT = { positif: "Positif", neutre: "Neutre", negatif: "Négatif" };
 const fmtDur = (s) => (s == null ? "" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`);
 
+// Session expired: back to the login page
+const nativeFetch = window.fetch;
+window.fetch = async (...args) => {
+  const r = await nativeFetch(...args);
+  if (r.status === 401) location.href = "/login";
+  return r;
+};
+
 let selected = [];
 
 // ---------- upload

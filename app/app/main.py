@@ -18,7 +18,7 @@ from sqlalchemy.exc import OperationalError
 
 import yaml
 
-from . import llm_verify, tasks, vocabulary
+from . import auth, llm_verify, tasks, vocabulary
 from .config import AUDIO_EXTENSIONS, load_labels, settings
 from .db import Batch, Recording, SessionLocal, Term, init_db
 
@@ -26,11 +26,14 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
 
 app = FastAPI(title="Thermor – French audio feedback pipeline")
+app.add_middleware(auth.AuthMiddleware)
+app.include_router(auth.router)
 STATIC = Path(__file__).parent / "static"
 
 
 @app.on_event("startup")
 def startup() -> None:
+    auth.log_config()
     settings.audio_dir.mkdir(parents=True, exist_ok=True)
     for _ in range(30):
         try:

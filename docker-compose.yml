@@ -79,7 +79,13 @@ services:
     build: ./app
     restart: unless-stopped
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
-    environment: *app-env
+    environment:
+      <<: *app-env
+      # Login for the UI, token for scripts. Without a password nobody can log in.
+      AUTH_USERNAME: ${AUTH_USERNAME:-admin}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-}
+      API_TOKEN: ${API_TOKEN:-}
+      SESSION_HOURS: ${SESSION_HOURS:-12}
     ports:
       - "${WEB_PORT:-127.0.0.1:18600}:8000"
     volumes:

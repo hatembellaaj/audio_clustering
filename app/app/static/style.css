@@ -59,3 +59,10 @@ mark.fix.approchant { background:#e0e7ff; }
 #dNew { flex-wrap:wrap; align-items:center; margin-bottom:10px; }
 mark.fix.llm { background:#dcfce7; }
 .st.verifying { background:#e0e7ff; }
+
+.logout { margin-left:auto; }
+.login { max-width:400px; padding-top:12vh; }
+.login form { display:grid; gap:8px; padding:24px; }
+.login h1 { margin:0 0 8px; font-size:20px; }
+.login p { margin:0; }
+.login button { margin-top:10px; }

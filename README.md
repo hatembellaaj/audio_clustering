@@ -33,7 +33,7 @@ reason shown in the UI). Duplicate files (same SHA-256) are detected and skipped
 ## Quick start
 
 ```bash
-cp .env.example .env            # set POSTGRES_PASSWORD, WHISPER_MODEL…
+cp .env.example .env            # set AUTH_PASSWORD, API_TOKEN, POSTGRES_PASSWORD, WHISPER_MODEL…
 docker compose up -d --build
 
 # one-time: download all models into the `models` volume (~1.5 GB for "small")
@@ -45,7 +45,7 @@ docker compose run --rm ollama-pull
 #   set HF_HUB_OFFLINE=1 in .env  and  docker compose up -d
 ```
 
-Open http://localhost:18600.
+Open http://localhost:18600 and log in with `AUTH_USERNAME` / `AUTH_PASSWORD` from `.env`.
 
 Try the app without any model: set `PIPELINE_MODE=fake` in `.env` (instant stub output).
 
@@ -136,6 +136,23 @@ over the call.
 Both are a starting point. Once a few hundred Thermor calls are labelled, a fine-tuned
 classifier (e.g. CamemBERT) will be more accurate; swap it in `app/app/analyze.py`.
 
+## Authentication
+
+Everything (UI, API, audio, exports, `/docs`) requires a login. Only `/login`, `/style.css` and `/health` are public.
+
+| `.env` | |
+|---|---|
+| `AUTH_USERNAME`, `AUTH_PASSWORD` | Shared login for the UI. Password: 12 characters minimum; if it is missing or too short, nobody can log in |
+| `API_TOKEN` | For scripts, sent as `Authorization: Bearer <token>`. 32 characters minimum, empty = disabled. Gives full API access |
+| `SESSION_HOURS` | Session length (default 12) |
+
+Generate values with `openssl rand -hex 16` (password) and `openssl rand -hex 32` (token), then apply with
+`docker compose up -d web`. Changing the username or password logs everyone out.
+
+After 10 failed logins from one IP address, that address is blocked for 15 minutes. On a server, serve the app
+over HTTPS only: the reverse proxy must send `X-Forwarded-Proto` and `X-Forwarded-For` (nginx-proxy does by
+default), and the app port must not be reachable directly from the Internet.
+
 ## API
 
 | Method | Path | |
@@ -158,20 +175,21 @@ classifier (e.g. CamemBERT) will be more accurate; swap it in `app/app/analyze.p
 
 Interactive docs: http://localhost:18600/docs
 
-Bulk import from a script:
+Bulk import from a script (`API_TOKEN` is the value set in `.env`):
 ```bash
-for f in /path/to/calls/*.wav; do curl -F "files=@$f" -F batch_name="Import" http://localhost:18600/api/recordings; done
+export API_TOKEN=...
+for f in /path/to/calls/*.wav; do curl -H "Authorization: Bearer $API_TOKEN" -F "files=@$f" -F batch_name="Import" http://localhost:18600/api/recordings; done
 ```
 
 ## Data & privacy
 
 - Audio files: `audiodata` volume. Transcripts and analysis: `pgdata` volume.
 - Models are only downloaded once (Hugging Face); with `HF_HUB_OFFLINE=1` nothing goes online.
-- The app has **no authentication** yet: keep it on an internal network or behind a reverse proxy with auth.
+- Access requires a login, see [Authentication](#authentication).
 
 ## Possible next steps
 
 - Speaker diarization (agent vs. customer) with pyannote, to analyse only the customer's turns
 - Manual correction of labels in the UI, to build a training set
 - Fine-tuned intent / category classifier on Thermor data
-- Login (OIDC / basic auth) and per-user access
+- Individual accounts, per-user rights or SSO (OIDC)
