@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyse des retours clients – audio</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Retours clients audio</h1>
+  <span class="sub">Transcription locale du français, intentions, appréciation et catégories</span>
+</header>
+
+<main>
+  <section class="card" id="upload">
+    <h2>Ajouter des enregistrements</h2>
+    <div id="drop" tabindex="0">
+      <p><strong>Glissez-déposez</strong> un ou plusieurs fichiers audio (ou un .zip), ou</p>
+      <label class="btn">Choisir des fichiers
+        <input type="file" id="files" multiple accept="audio/*,video/mp4,.zip,.wma,.amr,.opus">
+      </label>
+      <label class="btn secondary">Choisir un dossier
+        <input type="file" id="folder" webkitdirectory directory multiple>
+      </label>
+    </div>
+    <div class="row">
+      <input id="batchName" placeholder="Nom du lot (optionnel)">
+      <button id="send" disabled>Envoyer</button>
+    </div>
+    <ul id="pending"></ul>
+    <div id="uploadResult"></div>
+  </section>
+
+  <section class="card" id="stats"></section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="recs">Enregistrements</button>
+    <button class="tab" data-tab="dict">Dictionnaire métier</button>
+  </nav>
+
+  <section class="card" id="dict" hidden>
+    <div class="toolbar">
+      <h2>Dictionnaire métier <small class="sub" id="dictCount"></small></h2>
+      <input id="dq" placeholder="Rechercher un terme ou une variante…">
+      <select id="dBrand"><option value="">Toutes marques</option></select>
+      <select id="dKind"><option value="">Tous types</option>
+        <option value="marque">Marque</option><option value="produit">Produit</option><option value="gamme">Gamme</option>
+        <option value="service">Service</option><option value="technique">Technique</option></select>
+      <a class="btn secondary" href="/api/vocabulary/export.yml">Export YAML</a>
+      <button class="secondary" id="dImport" title="Ajoute les termes de config/vocabulary.yml absents de la base">Importer les nouveaux termes</button>
+      <button id="recorrect" title="Ré-applique le dictionnaire à toutes les transcriptions, sans re-transcrire">Ré-appliquer à toutes les transcriptions</button>
+    </div>
+    <p class="sub">Les termes cochés « Whisper » sont soufflés au modèle pendant la transcription.
+      Les « variantes » sont des transcriptions erronées connues, remplacées automatiquement (ex. « terre mort » → Thermor).
+      Les termes « Correction » sont aussi corrigés quand l'écriture est proche (accents, espaces, une lettre).</p>
+    <details class="test"><summary>Tester sur une phrase</summary>
+      <div class="row"><input id="dTestIn" style="flex:1" value="Mon chauffe-eau terre mort aero max ne marche plus, j'ai l'appli cosy touch">
+        <button class="secondary" id="dTestBtn">Tester</button></div>
+      <p id="dTestOut"></p>
+      <p class="sub" id="hotwords"></p>
+    </details>
+    <form id="dNew" class="row">
+      <input name="term" placeholder="Terme correct (ex. Aéromax)" required>
+      <select name="kind"><option>produit</option><option>marque</option><option>gamme</option><option>service</option><option>technique</option></select>
+      <input name="brand" placeholder="Marque" list="brands" style="width:120px">
+      <input name="variants" placeholder="Variantes erronées, séparées par des virgules" style="flex:1">
+      <label><input type="checkbox" name="prompt"> Whisper</label>
+      <label><input type="checkbox" name="correct" checked> Correction</label>
+      <button>Ajouter</button>
+    </form>
+    <datalist id="brands"></datalist>
+    <table>
+      <thead><tr><th>Terme</th><th>Type</th><th>Marque</th><th>Variantes erronées</th><th>Whisper</th><th>Correction</th><th>Source</th><th></th></tr></thead>
+      <tbody id="dRows"></tbody>
+    </table>
+  </section>
+
+  <section class="card" id="recs">
+    <div class="toolbar">
+      <h2>Enregistrements</h2>
+      <input id="q" placeholder="Rechercher dans les transcriptions…">
+      <select id="fStatus"><option value="">Tous statuts</option>
+        <option value="queued">En attente</option><option value="transcribing">Transcription</option>
+        <option value="verifying">Vérification LLM</option><option value="analysing">Analyse</option><option value="done">Terminé</option><option value="error">Erreur</option></select>
+      <select id="fSentiment"><option value="">Toute appréciation</option>
+        <option value="positif">Positif</option><option value="neutre">Neutre</option><option value="negatif">Négatif</option></select>
+      <select id="fIntent"><option value="">Toutes intentions</option></select>
+      <select id="fCategory"><option value="">Toutes catégories</option></select>
+      <a class="btn secondary" href="/api/export.csv">Export CSV</a>
+      <button class="secondary" id="reanalyse" title="Relance l'analyse après modification de config/labels.yml">Ré-analyser tout</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Fichier</th><th>Statut</th><th>Durée</th><th>Appréciation</th><th>Intentions</th><th>Catégories</th><th>Extrait</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</main>
+
+<dialog id="detail"></dialog>
+<script src="/app.js"></script>
+</body>
+</html>

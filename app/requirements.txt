@@ -1,0 +1,14 @@
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+python-multipart==0.0.19
+sqlalchemy==2.0.36
+psycopg[binary]==3.2.3
+redis==5.2.1
+rq==2.1.0
+pyyaml==6.0.2
+faster-whisper==1.1.0
+transformers==4.47.1
+sentencepiece==0.2.0
+protobuf==5.29.2
+rapidfuzz==3.11.0
+httpx==0.28.1

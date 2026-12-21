@@ -1,0 +1,74 @@
+# Labels used by the analysis step. Edit freely, then click "Re-analyse all" in the UI
+# (no retraining needed: classification is zero-shot).
+#
+# Each label has:
+#   id          stable key stored in the database
+#   name        what the UI shows
+#   hypothesis  French sentence the NLI model tests against the transcript
+
+intents:
+  hypothesis_template: "Le client appelle pour {}."
+  threshold: 0.5        # a label is kept when its score >= threshold (multi-label)
+  labels:
+    - id: panne
+      name: Signaler une panne
+      hypothesis: signaler une panne ou un appareil qui ne fonctionne pas
+    - id: intervention
+      name: Demander une intervention / SAV
+      hypothesis: demander l'intervention d'un technicien ou du service après-vente
+    - id: garantie
+      name: Garantie / pièce de rechange
+      hypothesis: une question de garantie ou une pièce de rechange
+    - id: information
+      name: Demande d'information
+      hypothesis: obtenir des informations sur un produit ou son fonctionnement
+    - id: installation
+      name: Installation / mise en service
+      hypothesis: une question sur l'installation ou la mise en service d'un appareil
+    - id: commande
+      name: Commande / livraison
+      hypothesis: suivre une commande ou une livraison
+    - id: reclamation
+      name: Réclamation
+      hypothesis: se plaindre ou faire une réclamation
+    - id: remerciement
+      name: Remerciement / satisfaction
+      hypothesis: remercier ou exprimer sa satisfaction
+    - id: facturation
+      name: Facturation / prix
+      hypothesis: une question de facture, de prix ou de remboursement
+
+feedback_categories:
+  hypothesis_template: "Ce retour concerne {}."
+  threshold: 0.5
+  labels:
+    - id: qualite_produit
+      name: Qualité / fiabilité produit
+      hypothesis: la qualité ou la fiabilité du produit
+    - id: confort_chauffe
+      name: Confort / eau chaude / chauffage
+      hypothesis: le confort, la température, l'eau chaude ou le chauffage
+    - id: consommation
+      name: Consommation énergétique
+      hypothesis: la consommation d'énergie ou d'électricité
+    - id: bruit
+      name: Bruit
+      hypothesis: le bruit de l'appareil
+    - id: pilotage
+      name: Application / pilotage connecté
+      hypothesis: l'application mobile, le thermostat ou le pilotage connecté
+    - id: sav_delai
+      name: SAV / délais d'intervention
+      hypothesis: le service après-vente ou les délais d'intervention
+    - id: accueil
+      name: Accueil / service client
+      hypothesis: l'accueil téléphonique ou le service client
+    - id: installateur
+      name: Installateur
+      hypothesis: le travail de l'installateur
+    - id: documentation
+      name: Notice / documentation
+      hypothesis: la notice ou la documentation
+    - id: prix
+      name: Prix
+      hypothesis: le prix ou le rapport qualité-prix

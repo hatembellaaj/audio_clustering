@@ -1,0 +1,2038 @@
+description: 'Dictionnaire métier : marques, produits et services Thermor et concurrents. prompt: le terme est soufflé à Whisper (hotwords). correct: le terme et ses variantes sont corrigés après transcription.
+  variants: transcriptions erronées connues à remplacer par le terme.'
+terms:
+- term: Thermor
+  kind: marque
+  brand: Thermor
+  variants:
+  - terre mort
+  - terre-mort
+  - ter mort
+  - tère mort
+  - thermort
+  - termor
+  - thermore
+  - terme or
+  - thermo or
+  - therme or
+  - ter mor
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Groupe Atlantic
+  kind: marque
+  brand: Atlantic
+  prompt: false
+  correct: true
+- term: Atlantic
+  kind: marque
+  brand: Atlantic
+  prompt: true
+  correct: true
+- term: Sauter
+  kind: marque
+  brand: Sauter
+  variants:
+  - sotter
+  prompt: true
+  correct: true
+- term: Noirot
+  kind: marque
+  brand: Noirot
+  variants:
+  - noiro
+  - noireau
+  prompt: true
+  correct: true
+- term: Acova
+  kind: marque
+  brand: Acova
+  variants:
+  - akova
+  - à cova
+  prompt: true
+  correct: true
+- term: Ariston
+  kind: marque
+  brand: Ariston
+  prompt: true
+  correct: true
+- term: Chaffoteaux
+  kind: marque
+  brand: Chaffoteaux
+  variants:
+  - chaffoteau
+  - chafoteaux
+  - chaffotaux
+  prompt: true
+  correct: true
+- term: Daikin
+  kind: marque
+  brand: Daikin
+  variants:
+  - daïkine
+  - daikine
+  - dai kin
+  prompt: true
+  correct: true
+- term: De Dietrich
+  kind: marque
+  brand: De Dietrich
+  variants:
+  - de ditrich
+  - de dittrich
+  prompt: true
+  correct: true
+- term: Saunier Duval
+  kind: marque
+  brand: Saunier Duval
+  variants:
+  - sonier duval
+  - saunier du val
+  prompt: true
+  correct: true
+- term: Viessmann
+  kind: marque
+  brand: Viessmann
+  variants:
+  - viesman
+  - vissmann
+  prompt: false
+  correct: true
+- term: Frisquet
+  kind: marque
+  brand: Frisquet
+  variants:
+  - frisquette
+  prompt: false
+  correct: true
+- term: Airelec
+  kind: marque
+  brand: Airelec
+  variants:
+  - air elec
+  - airélec
+  prompt: true
+  correct: true
+- term: Campa
+  kind: marque
+  brand: Campa
+  prompt: false
+  correct: false
+- term: Applimo
+  kind: marque
+  brand: Applimo
+  variants:
+  - appli mo
+  prompt: false
+  correct: true
+- term: Intuis
+  kind: marque
+  brand: Intuis
+  variants:
+  - intuisse
+  prompt: true
+  correct: true
+- term: Muller
+  kind: marque
+  brand: Muller
+  prompt: false
+  correct: false
+- term: Mitsubishi Electric
+  kind: marque
+  brand: Mitsubishi Electric
+  prompt: false
+  correct: true
+- term: Panasonic
+  kind: marque
+  brand: Panasonic
+  prompt: false
+  correct: true
+- term: Hitachi
+  kind: marque
+  brand: Hitachi
+  prompt: false
+  correct: true
+- term: Toshiba
+  kind: marque
+  brand: Toshiba
+  prompt: false
+  correct: true
+- term: Fujitsu
+  kind: marque
+  brand: Fujitsu
+  prompt: false
+  correct: true
+- term: Vaillant
+  kind: marque
+  brand: Vaillant
+  prompt: false
+  correct: true
+- term: Bosch
+  kind: marque
+  brand: Bosch
+  prompt: false
+  correct: false
+- term: elm.leblanc
+  kind: marque
+  brand: elm.leblanc
+  variants:
+  - elm leblanc
+  - elme leblanc
+  prompt: false
+  correct: true
+- term: Heatzy
+  kind: marque
+  brand: Heatzy
+  variants:
+  - heat zy
+  prompt: false
+  correct: true
+- term: Netatmo
+  kind: marque
+  brand: Netatmo
+  prompt: false
+  correct: true
+- term: Zehnder
+  kind: marque
+  brand: Zehnder
+  prompt: false
+  correct: true
+- term: Ingenio 5
+  kind: produit
+  brand: Thermor
+  variants:
+  - ingénio 5
+  - ingénio cinq
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Ingenio 4
+  kind: produit
+  brand: Thermor
+  variants:
+  - ingénio 4
+  - ingénio quatre
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Equateur 5
+  kind: produit
+  brand: Thermor
+  variants:
+  - équateur cinq
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Equateur 4
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Bilbao 4
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Kenya 5
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Kenya 4
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Ovation 3
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Baleares 2
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Tenerife
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Emotion 4
+  kind: produit
+  brand: Thermor
+  variants:
+  - émotion 4
+  - émotion quatre
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Amadeus 3
+  kind: produit
+  brand: Thermor
+  variants:
+  - amadéus 3
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Evidence 2
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · radiateur
+- term: Mozaik
+  kind: produit
+  brand: Thermor
+  prompt: true
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · plancher chauffant
+- term: KS
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · plancher chauffant
+- term: Airtherm digital
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffage tertiaire
+- term: Airlock
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffage tertiaire
+- term: Sunair
+  kind: produit
+  brand: Thermor
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffage tertiaire
+- term: Allure Virtuose
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Allure 4 classique
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Riviera 2
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Riviera
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Riva 5
+  kind: produit
+  brand: Thermor
+  variants:
+  - riva cinq
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Riva 4
+  kind: produit
+  brand: Thermor
+  variants:
+  - riva quatre
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Corsaire 2
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Corsaire eau chaude
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Majorque
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Illico 3
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Belle-Ile
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Toscane
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Riviera 2 mixte
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Riva 4 mixte
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · sèche-serviettes
+- term: Nagano
+  kind: produit
+  brand: Thermor
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-air
+- term: Nagano murale pure
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-air
+- term: Nagano console
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-air
+- term: Nagano cassette
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-air
+- term: Nagano gainable
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-air
+- term: Niseko
+  kind: produit
+  brand: Thermor
+  variants:
+  - nisséko
+  - nisseko
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-air
+- term: Niseko murale
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-air
+- term: Niseko murale compact
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-air
+- term: Auréa
+  kind: produit
+  brand: Thermor
+  variants:
+  - oréa
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-eau
+- term: Auréa 2
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-eau
+- term: Auréa 2 compact
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-eau
+- term: Auréa compact
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-eau
+- term: Auréa duo
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-eau
+- term: Auréa 2 duo
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-eau
+- term: Aérolia
+  kind: produit
+  brand: Thermor
+  variants:
+  - aéro lia
+  - aerolia
+  - aéroglia
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-eau
+- term: Aérolia 2
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-eau
+- term: Aérolia duo
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-eau
+- term: Aérolia 2 duo
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · PAC air-eau
+- term: Duralis
+  kind: produit
+  brand: Thermor
+  variants:
+  - dura lis
+  - duralisse
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau
+- term: Duralis connect
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau
+- term: Steatis
+  kind: produit
+  brand: Thermor
+  variants:
+  - stéatisse
+  - stéa tis
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau
+- term: Blinde
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau
+- term: Inoxis
+  kind: produit
+  brand: Thermor
+  variants:
+  - inoxisse
+  - inox is
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau
+- term: Malicio 3
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau
+- term: Malicio
+  kind: produit
+  brand: Thermor
+  variants:
+  - malisio
+  - mali cio
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau
+- term: Ristretto
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau
+- term: Aéromax
+  kind: produit
+  brand: Thermor
+  variants:
+  - aéro max
+  - aero maxe
+  - hero max
+  - héro max
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau thermodynamique
+- term: Aéromax 6
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau thermodynamique
+- term: Aéromax split 3
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau thermodynamique
+- term: Aéromax access
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · chauffe-eau thermodynamique
+- term: PECS
+  kind: produit
+  brand: Thermor
+  variants:
+  - P E C S
+  - pecs
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · préparateur ECS
+- term: Ballon tampon
+  kind: produit
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026) · préparateur ECS
+- term: Ingenio
+  kind: gamme
+  brand: Thermor
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Equateur
+  kind: gamme
+  brand: Thermor
+  prompt: true
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Kenya
+  kind: gamme
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Bilbao
+  kind: gamme
+  brand: Thermor
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Ovation
+  kind: gamme
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Baleares
+  kind: gamme
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Emotion
+  kind: gamme
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Amadeus
+  kind: gamme
+  brand: Thermor
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Evidence
+  kind: gamme
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Allure
+  kind: gamme
+  brand: Thermor
+  prompt: true
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Corsaire
+  kind: gamme
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Riva
+  kind: gamme
+  brand: Thermor
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Illico
+  kind: gamme
+  brand: Thermor
+  prompt: true
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Airtherm
+  kind: gamme
+  brand: Thermor
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Cozytouch
+  kind: service
+  brand: Thermor
+  variants:
+  - cosy touch
+  - cozy touch
+  - cosytouch
+  - cozy touche
+  - cosi touch
+  - causette touch
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: CozyBox
+  kind: service
+  brand: Thermor
+  variants:
+  - cosy box
+  - cozy box
+  - cosybox
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Bridge Cozytouch
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Hub Cozytouch
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Interface Cozytouch
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: SAV Express
+  kind: service
+  brand: Thermor
+  variants:
+  - sav express 24h
+  - sav express vingt-quatre heures
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: LU7
+  kind: service
+  brand: Thermor
+  variants:
+  - L U 7
+  - LU 7
+  - elle u sept
+  - L.U.7
+  - LU sept
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Extension de garantie LU7
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Simul'home
+  kind: service
+  brand: Thermor
+  variants:
+  - simule home
+  - simul home
+  - simulhome
+  prompt: true
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Coaching chantier
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Urgence technique
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Espace SAV
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Mise en service
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Thermor Pro
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: true
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Carnet de commande
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Demande de litige
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Pièce de rechange
+  kind: service
+  brand: Thermor
+  prompt: false
+  correct: false
+  source: https://www.thermor.fr (sitemap produits + menus, 18/12/2026)
+- term: Irisium
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Tatou
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: false
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Solius
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Soleka
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Agilia
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Nirvana
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Divali
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Oniris
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Galapagos
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: false
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Accessio
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Sokio
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Verali
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: F617
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Domocable
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Naema
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Effinox Condens
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Perfinox
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Axeo NOx
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Alfea Excellia
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Alfea Extensa
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Alfea Hybrid Duo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Alfea
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Ixtra
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Geolia
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Synea
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Hybea
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Hybrellia
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Hysolina
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Gaineo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Trineo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Climeleon
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Serenis
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Amarilis
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Doris
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: false
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Adelis
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Nefertiti
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Telia
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Odeo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Zeneo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Chauffeo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Lineo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Aqueo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Calypso
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: false
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Egeo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Aquacosy
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Mileo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Duotherm
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Murao
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Takao
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Shogun
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: false
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Navizone
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Curv
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Airea
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Duocosy
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Optimocosy
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Primocosy
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Autocosy
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Hygrocosy
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Hygrogenius
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Naviclim
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Navilink
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Loria
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Calissia
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Maradja
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Vizengo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Solerio
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Kimeo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Vogia
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Pluton
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: false
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Hysae
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Kazendo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Zenkeo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Nicobar
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Naxis
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Sensium
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Timelis
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Stylea
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Cocineo
+  kind: produit
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Pass Cozytouch
+  kind: service
+  brand: Atlantic
+  prompt: false
+  correct: true
+  source: https://www.atlantic.fr (sitemaps, 18/12/2026)
+- term: Actiflo
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Adenia
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Caldera
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: false
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Flobain
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Fontea
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Inova
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Lavaroc
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Rad Neo
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Optiflo
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Radiaflo
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Amaroc
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Dynaflo
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Radiasoft
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Tectonia
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Anuri
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Actibain
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Intuis Connect
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Nativ
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: false
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Walter
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: false
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Fusion 3
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: true
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Evolution
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: false
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Indigo
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: false
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Alliage
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: false
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Kaolin
+  kind: produit
+  brand: Noirot
+  prompt: false
+  correct: false
+  source: https://www.noirot.fr (sitemap, 18/12/2026)
+- term: Keva
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Clarian
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Fassane
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Vuelta
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Altai
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Regate
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Striane
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Altima
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Atoll
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Karena
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Palma
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Angora
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Alpaga
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Taiga
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Planea
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Kadrane
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Kazeane
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Astrakan
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Artemia
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Kazira
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Decoform
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Folio Glass
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Zenia
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Archibald
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Ouvea
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Claris
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Nankin
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Kolone
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Forana
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Ancelia
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Kalisma
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Alizea
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Manilla
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Chiara
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Kapla
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Manava
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Trinnity
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: true
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Ninon
+  kind: produit
+  brand: Acova
+  prompt: false
+  correct: false
+  source: https://www.acova.fr (sitemaps, 18/12/2026)
+- term: Velis
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Lydos
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Nuos
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Abyleos
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Andris
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Initio
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: false
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Sageo
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Deos
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: false
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Mobis
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Sensys
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Cube S Net
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Alys
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Kyris
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Nimbus
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: false
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Clas One
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Alteas One
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Genus One
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Nevis
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Ariston Net
+  kind: produit
+  brand: Ariston
+  prompt: false
+  correct: true
+  source: https://www.ariston.com/fr-fr (sitemap produits, 18/12/2026)
+- term: Daikin Altherma
+  kind: produit
+  brand: Daikin
+  variants:
+  - daïkine altherma
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: Altherma
+  kind: produit
+  brand: Daikin
+  variants:
+  - al terma
+  - altherma
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: Onecta
+  kind: produit
+  brand: Daikin
+  variants:
+  - one ecta
+  - onekta
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: Madoka
+  kind: produit
+  brand: Daikin
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: Emura
+  kind: produit
+  brand: Daikin
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: Ururu Sarara
+  kind: produit
+  brand: Daikin
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: Perfera
+  kind: produit
+  brand: Daikin
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: Comfora
+  kind: produit
+  brand: Daikin
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: Sensira
+  kind: produit
+  brand: Daikin
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: Sky Air
+  kind: produit
+  brand: Daikin
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: VRV
+  kind: produit
+  brand: Daikin
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: Ducobox
+  kind: produit
+  brand: Daikin
+  prompt: false
+  correct: true
+  source: https://www.daikin.fr (sitemap, 18/12/2026)
+- term: chauffe-eau thermodynamique
+  kind: technique
+  variants:
+  - chauffe eau thermo dynamique
+  prompt: true
+  correct: true
+  source: vocabulaire métier chauffage / ECS
+- term: pompe à chaleur
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: PAC
+  kind: technique
+  variants:
+  - pac
+  prompt: true
+  correct: true
+  source: vocabulaire métier chauffage / ECS
+- term: ECS
+  kind: technique
+  variants:
+  - E C S
+  prompt: true
+  correct: true
+  source: vocabulaire métier chauffage / ECS
+- term: eau chaude sanitaire
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: sèche-serviettes
+  kind: technique
+  variants:
+  - sèche serviette
+  prompt: false
+  correct: true
+  source: vocabulaire métier chauffage / ECS
+- term: ACI hybride
+  kind: technique
+  variants:
+  - ACI hybrid
+  - A C I hybride
+  - assis hybride
+  prompt: true
+  correct: true
+  source: vocabulaire métier chauffage / ECS
+- term: stéatite
+  kind: technique
+  variants:
+  - stéa tite
+  prompt: true
+  correct: true
+  source: vocabulaire métier chauffage / ECS
+- term: anode
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: groupe de sécurité
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: résistance
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: thermostat
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: fil pilote
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: délestage
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: heures creuses
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: unité extérieure
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: gainable
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: cumulus
+  kind: technique
+  prompt: true
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: MaPrimeRénov'
+  kind: technique
+  variants:
+  - ma prime rénov
+  - ma prime renov
+  - maprimerenov
+  prompt: true
+  correct: true
+  source: vocabulaire métier chauffage / ECS
+- term: CEE
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: DPE
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: COP
+  kind: technique
+  prompt: false
+  correct: false
+  source: vocabulaire métier chauffage / ECS
+- term: R32
+  kind: technique
+  variants:
+  - R 32
+  prompt: true
+  correct: true
+  source: vocabulaire métier chauffage / ECS
+- term: R290
+  kind: technique
+  variants:
+  - R 290
+  prompt: true
+  correct: true
+  source: vocabulaire métier chauffage / ECS
+- term: Wi-Fi
+  kind: technique
+  variants:
+  - wifi
+  - wi fi
+  prompt: false
+  correct: true
+  source: vocabulaire métier chauffage / ECS
+- term: SAV
+  kind: technique
+  variants:
+  - S A V
+  - S.A.V.
+  prompt: true
+  correct: true
+  source: vocabulaire métier chauffage / ECS

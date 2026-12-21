@@ -1,0 +1,119 @@
+name: thermor-audio
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-thermor}:${POSTGRES_PASSWORD:-thermor}@db:5432/${POSTGRES_DB:-thermor}
+  REDIS_URL: redis://redis:6379/0
+  DATA_DIR: /data
+  LABELS_FILE: /config/labels.yml
+  VOCABULARY_FILE: /config/vocabulary.yml
+  # Business dictionary (config/vocabulary.yml, editable in the UI)
+  USE_HOTWORDS: ${USE_HOTWORDS:-1}
+  HOTWORDS_MAX_CHARS: ${HOTWORDS_MAX_CHARS:-450}
+  FUZZY_CORRECTION: ${FUZZY_CORRECTION:-1}
+  FUZZY_THRESHOLD: ${FUZZY_THRESHOLD:-90}
+  HF_HOME: /models
+  # Transcription (faster-whisper, runs 100% locally)
+  WHISPER_MODEL: ${WHISPER_MODEL:-small}
+  WHISPER_DEVICE: ${WHISPER_DEVICE:-cpu}
+  WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-int8}
+  WHISPER_BEAM_SIZE: ${WHISPER_BEAM_SIZE:-5}
+  # Analysis models (Hugging Face transformers, run locally)
+  SENTIMENT_MODEL: ${SENTIMENT_MODEL:-cmarkea/distilcamembert-base-sentiment}
+  ZERO_SHOT_MODEL: ${ZERO_SHOT_MODEL:-MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7}
+  # Set to 1 once models are downloaded, to guarantee nothing leaves the machine
+  HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
+  # Local LLM verification layer, right after speech-to-text (Ollama)
+  LLM_VERIFY: ${LLM_VERIFY:-1}
+  OLLAMA_URL: http://ollama:11434
+  LLM_MODEL: ${LLM_MODEL:-qwen3.5:4b}
+  LLM_THINK: ${LLM_THINK:-false}
+  LLM_MIN_SIMILARITY: ${LLM_MIN_SIMILARITY:-70}
+  LLM_CHUNK_SEGMENTS: ${LLM_CHUNK_SEGMENTS:-15}
+  # "real" uses the models above; "fake" is a fast stub for testing the plumbing
+  PIPELINE_MODE: ${PIPELINE_MODE:-real}
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-500}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-thermor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-thermor}
+      POSTGRES_DB: ${POSTGRES_DB:-thermor}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-thermor}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+    # not published on the host: only the worker talks to it
+
+  # one-shot: download the LLM into the ollama volume
+  #   docker compose run --rm ollama-pull
+  ollama-pull:
+    image: ollama/ollama:latest
+    profiles: ["setup"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${LLM_MODEL:-qwen3.5:4b}"]
+    depends_on:
+      - ollama
+
+  web:
+    build: ./app
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment: *app-env
+    ports:
+      - "${WEB_PORT:-127.0.0.1:18600}:8000"
+    volumes:
+      - audiodata:/data
+      - ./config:/config:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  worker:
+    build: ./app
+    restart: unless-stopped
+    # SimpleWorker keeps models loaded in memory between jobs (no fork per job)
+    command: python -m app.worker
+    environment: *app-env
+    volumes:
+      - audiodata:/data
+      - models:/models
+      - ./config:/config:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      ollama:
+        condition: service_started
+    deploy:
+      replicas: ${WORKER_REPLICAS:-1}
+
+volumes:
+  pgdata:
+  redisdata:
+  audiodata:
+  models:
+  ollama:

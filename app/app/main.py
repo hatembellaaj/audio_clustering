@@ -1,0 +1,466 @@
+import csv
+import hashlib
+import io
+import logging
+import shutil
+import tempfile
+import time
+import uuid
+import zipfile
+from pathlib import Path, PurePath
+
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
+from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import func, or_, select
+from sqlalchemy.exc import OperationalError
+
+import yaml
+
+from . import llm_verify, tasks, vocabulary
+from .config import AUDIO_EXTENSIONS, load_labels, settings
+from .db import Batch, Recording, SessionLocal, Term, init_db
+
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger(__name__)
+
+app = FastAPI(title="Thermor – French audio feedback pipeline")
+STATIC = Path(__file__).parent / "static"
+
+
+@app.on_event("startup")
+def startup() -> None:
+    settings.audio_dir.mkdir(parents=True, exist_ok=True)
+    for _ in range(30):
+        try:
+            init_db()
+            break
+        except OperationalError:
+            time.sleep(2)
+    else:
+        init_db()
+    n = vocabulary.seed_from_yaml()
+    if n:
+        log.info("Dictionary seeded with %s terms from %s", n, settings.vocabulary_file)
+
+
+# ---------------------------------------------------------------- helpers
+def _serialize(r: Recording, full: bool = False) -> dict:
+    d = {
+        "id": r.id,
+        "batch_id": r.batch_id,
+        "batch_name": r.batch.name if r.batch else None,
+        "filename": r.original_filename,
+        "status": r.status,
+        "error": r.error,
+        "duration_s": r.duration_s,
+        "sentiment": r.sentiment,
+        "appreciation": r.appreciation,
+        "intents": r.intents or [],
+        "categories": r.categories or [],
+        "created_at": r.created_at.isoformat() if r.created_at else None,
+        "excerpt": (r.transcript or "")[:180],
+        "n_corrections": len(r.corrections or []),
+        "n_llm_changes": len(r.llm_changes or []),
+        "llm_status": r.llm_status,
+    }
+    if full:
+        d.update(
+            transcript=r.transcript,
+            segments=r.segments or [],
+            language=r.language,
+            transcription_model=r.transcription_model,
+            transcribed_at=r.transcribed_at.isoformat() if r.transcribed_at else None,
+            analysed_at=r.analysed_at.isoformat() if r.analysed_at else None,
+            analysis=r.analysis,
+            transcript_raw=r.transcript_raw,
+            corrections=r.corrections or [],
+            llm_status=r.llm_status,
+            llm_model=r.llm_model,
+            llm_changes=r.llm_changes or [],
+            llm_rejected=r.llm_rejected or [],
+            llm_message=r.llm_message,
+        )
+    return d
+
+
+def _store(src: io.BufferedIOBase, filename: str) -> tuple[Path, str, int]:
+    """Stream to disk while hashing. Returns (path, sha256, size)."""
+    ext = PurePath(filename).suffix.lower()
+    dest = settings.audio_dir / f"{uuid.uuid4().hex}{ext}"
+    h, size = hashlib.sha256(), 0
+    limit = settings.max_upload_mb * 1024 * 1024
+    with open(dest, "wb") as out:
+        while chunk := src.read(1024 * 1024):
+            size += len(chunk)
+            if size > limit:
+                out.close()
+                dest.unlink(missing_ok=True)
+                raise HTTPException(413, f"{filename}: larger than {settings.max_upload_mb} MB")
+            h.update(chunk)
+            out.write(chunk)
+    return dest, h.hexdigest(), size
+
+
+def _add_file(session, src, filename: str, batch_id: int | None, report: dict) -> None:
+    name = PurePath(filename).name
+    if PurePath(name).suffix.lower() not in AUDIO_EXTENSIONS:
+        report["skipped"].append({"filename": name, "reason": "unsupported format"})
+        return
+    path, sha, size = _store(src, name)
+    existing = session.scalar(select(Recording).where(Recording.sha256 == sha))
+    if existing:
+        path.unlink(missing_ok=True)
+        report["duplicates"].append({"filename": name, "existing_id": existing.id})
+        return
+    rec = Recording(original_filename=name, stored_path=str(path), sha256=sha,
+                    size_bytes=size, batch_id=batch_id, status="queued")
+    session.add(rec)
+    session.flush()
+    report["created"].append({"id": rec.id, "filename": name})
+
+
+# ---------------------------------------------------------------- API
+@app.get("/health")
+def health():
+    return {"ok": True, "mode": settings.pipeline_mode}
+
+
+@app.get("/api/llm")
+def llm_health():
+    """Is the local LLM (Ollama) reachable and is the model downloaded?"""
+    if settings.pipeline_mode == "fake":
+        return {"enabled": settings.llm_verify, "reachable": True, "model": "fake", "model_present": True}
+    return llm_verify.health()
+
+
+@app.post("/api/recordings")
+def upload(files: list[UploadFile] = File(...), batch_name: str | None = Form(None)):
+    """Upload one or many audio files. A .zip of recordings is unpacked."""
+    report = {"created": [], "duplicates": [], "skipped": [], "batch_id": None}
+    with SessionLocal() as s:
+        batch_id = None
+        if len(files) > 1 or batch_name or any(f.filename.lower().endswith(".zip") for f in files):
+            batch = Batch(name=batch_name or f"Lot du {time.strftime('%d/%m/%Y %H:%M')}")
+            s.add(batch)
+            s.flush()
+            batch_id = batch.id
+            report["batch_id"] = batch_id
+
+        for f in files:
+            if f.filename.lower().endswith(".zip"):
+                with tempfile.TemporaryFile() as tmp:
+                    shutil.copyfileobj(f.file, tmp)
+                    tmp.seek(0)
+                    try:
+                        zf = zipfile.ZipFile(tmp)
+                    except zipfile.BadZipFile:
+                        report["skipped"].append({"filename": f.filename, "reason": "invalid zip"})
+                        continue
+                    for info in zf.infolist():
+                        if info.is_dir() or PurePath(info.filename).name.startswith("."):
+                            continue
+                        with zf.open(info) as member:
+                            _add_file(s, member, info.filename, batch_id, report)
+            else:
+                _add_file(s, f.file, f.filename, batch_id, report)
+        s.commit()
+
+    for c in report["created"]:
+        tasks.enqueue(c["id"])
+    return report
+
+
+@app.get("/api/recordings")
+def list_recordings(
+    status: str | None = None,
+    sentiment: str | None = None,
+    intent: str | None = None,
+    category: str | None = None,
+    batch_id: int | None = None,
+    q: str | None = None,
+    limit: int = Query(100, le=1000),
+    offset: int = 0,
+):
+    with SessionLocal() as s:
+        stmt = select(Recording)
+        if status:
+            stmt = stmt.where(Recording.status == status)
+        if sentiment:
+            stmt = stmt.where(Recording.sentiment == sentiment)
+        if batch_id:
+            stmt = stmt.where(Recording.batch_id == batch_id)
+        if q:
+            like = f"%{q}%"
+            stmt = stmt.where(or_(Recording.transcript.ilike(like),
+                                  Recording.original_filename.ilike(like)))
+        total = s.scalar(select(func.count()).select_from(stmt.subquery()))
+        rows = s.scalars(stmt.order_by(Recording.id.desc())).all()
+        # JSON filters done in Python to stay DB-agnostic
+        if intent:
+            rows = [r for r in rows if any(i["id"] == intent for i in (r.intents or []))]
+        if category:
+            rows = [r for r in rows if any(c["id"] == category for c in (r.categories or []))]
+        if intent or category:
+            total = len(rows)
+        rows = rows[offset: offset + limit]
+        return {"total": total, "items": [_serialize(r) for r in rows]}
+
+
+@app.get("/api/recordings/{rec_id}")
+def get_recording(rec_id: int):
+    with SessionLocal() as s:
+        r = s.get(Recording, rec_id)
+        if not r:
+            raise HTTPException(404)
+        return _serialize(r, full=True)
+
+
+@app.get("/api/recordings/{rec_id}/audio")
+def get_audio(rec_id: int):
+    with SessionLocal() as s:
+        r = s.get(Recording, rec_id)
+        if not r:
+            raise HTTPException(404)
+        return FileResponse(r.stored_path, filename=r.original_filename)
+
+
+@app.post("/api/recordings/{rec_id}/reprocess")
+def reprocess(rec_id: int, step: str = Query("all", pattern="^(all|correction|analysis)$")):
+    with SessionLocal() as s:
+        r = s.get(Recording, rec_id)
+        if not r:
+            raise HTTPException(404)
+        r.status, r.error = "queued", None
+        s.commit()
+    tasks.enqueue(rec_id, step)
+    return {"queued": rec_id, "step": step}
+
+
+@app.post("/api/reanalyse")
+def reanalyse_all():
+    """Re-run analysis (not transcription) on every transcribed recording, e.g. after editing labels."""
+    load_labels.cache_clear()
+    with SessionLocal() as s:
+        ids = s.scalars(select(Recording.id).where(Recording.transcript.is_not(None))).all()
+        for r in s.scalars(select(Recording).where(Recording.id.in_(ids))):
+            r.status = "queued"
+        s.commit()
+    for i in ids:
+        tasks.enqueue(i, "analysis")
+    return {"queued": len(ids)}
+
+
+@app.post("/api/recorrect")
+def recorrect_all():
+    """Re-apply the dictionary to every stored transcript (no re-transcription), then re-analyse."""
+    with SessionLocal() as s:
+        recs = list(s.scalars(select(Recording).where(Recording.transcript.is_not(None))))
+        for r in recs:
+            r.status = "queued"
+        s.commit()
+        ids = [r.id for r in recs]
+    for i in ids:
+        tasks.enqueue(i, "correction")
+    return {"queued": len(ids)}
+
+
+@app.delete("/api/recordings/{rec_id}")
+def delete_recording(rec_id: int):
+    with SessionLocal() as s:
+        r = s.get(Recording, rec_id)
+        if not r:
+            raise HTTPException(404)
+        Path(r.stored_path).unlink(missing_ok=True)
+        s.delete(r)
+        s.commit()
+    return {"deleted": rec_id}
+
+
+@app.get("/api/batches")
+def batches():
+    with SessionLocal() as s:
+        rows = s.execute(
+            select(Batch.id, Batch.name, Batch.created_at, func.count(Recording.id))
+            .join(Recording, Recording.batch_id == Batch.id, isouter=True)
+            .group_by(Batch.id).order_by(Batch.id.desc())
+        ).all()
+        return [{"id": i, "name": n, "created_at": c.isoformat(), "count": k} for i, n, c, k in rows]
+
+
+@app.get("/api/labels")
+def labels():
+    load_labels.cache_clear()
+    return load_labels()
+
+
+@app.get("/api/stats")
+def stats():
+    with SessionLocal() as s:
+        by_status = dict(s.execute(select(Recording.status, func.count()).group_by(Recording.status)).all())
+        by_sent = dict(s.execute(select(Recording.sentiment, func.count())
+                                 .where(Recording.sentiment.is_not(None))
+                                 .group_by(Recording.sentiment)).all())
+        avg = s.scalar(select(func.avg(Recording.appreciation)))
+        intents, cats = {}, {}
+        for ints, cs in s.execute(select(Recording.intents, Recording.categories)
+                                  .where(Recording.status == "done")):
+            for i in ints or []:
+                intents[i["name"]] = intents.get(i["name"], 0) + 1
+            for c in cs or []:
+                cats[c["name"]] = cats.get(c["name"], 0) + 1
+        return {
+            "total": sum(by_status.values()),
+            "by_status": by_status,
+            "by_sentiment": by_sent,
+            "avg_appreciation": round(avg, 2) if avg is not None else None,
+            "intents": dict(sorted(intents.items(), key=lambda x: -x[1])),
+            "categories": dict(sorted(cats.items(), key=lambda x: -x[1])),
+        }
+
+
+@app.get("/api/export.csv")
+def export_csv():
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(["id", "fichier", "lot", "statut", "duree_s", "sentiment", "appreciation_1_5",
+                "intentions", "categories", "transcription"])
+    with SessionLocal() as s:
+        for r in s.scalars(select(Recording).order_by(Recording.id)):
+            w.writerow([r.id, r.original_filename, r.batch.name if r.batch else "", r.status,
+                        r.duration_s, r.sentiment, r.appreciation,
+                        " | ".join(i["name"] for i in r.intents or []),
+                        " | ".join(c["name"] for c in r.categories or []),
+                        r.transcript or ""])
+    data = "﻿" + buf.getvalue()  # BOM so Excel opens accents correctly
+    return StreamingResponse(iter([data]), media_type="text/csv; charset=utf-8",
+                             headers={"Content-Disposition": "attachment; filename=thermor_feedback.csv"})
+
+
+# ---------------------------------------------------------------- dictionary
+class TermIn(BaseModel):
+    term: str
+    kind: str = "produit"
+    brand: str | None = None
+    variants: list[str] = []
+    prompt: bool = False
+    correct: bool = True
+    active: bool = True
+    source: str | None = None
+
+
+def _term(t: Term) -> dict:
+    return {"id": t.id, "term": t.term, "kind": t.kind, "brand": t.brand, "variants": t.variants or [],
+            "prompt": t.prompt, "correct": t.correct, "active": t.active, "source": t.source}
+
+
+def _clean_variants(v: list[str]) -> list[str]:
+    seen, out = set(), []
+    for x in v:
+        x = x.strip()
+        if x and vocabulary.norm(x) and vocabulary.norm(x) not in seen:
+            seen.add(vocabulary.norm(x))
+            out.append(x)
+    return out
+
+
+@app.get("/api/vocabulary")
+def list_terms(q: str | None = None, brand: str | None = None, kind: str | None = None):
+    with SessionLocal() as s:
+        stmt = select(Term).order_by(Term.brand != "Thermor", Term.brand, Term.kind, Term.term)
+        if brand:
+            stmt = stmt.where(Term.brand == brand)
+        if kind:
+            stmt = stmt.where(Term.kind == kind)
+        rows = [_term(t) for t in s.scalars(stmt)]
+    if q:
+        nq = vocabulary.norm(q)
+        rows = [r for r in rows if nq in vocabulary.norm(r["term"]) or any(nq in vocabulary.norm(v) for v in r["variants"])]
+    return rows
+
+
+@app.post("/api/vocabulary")
+def create_term(body: TermIn):
+    with SessionLocal() as s:
+        if s.scalar(select(Term).where(func.lower(Term.term) == body.term.strip().lower())):
+            raise HTTPException(409, "Ce terme existe déjà")
+        t = Term(**{**body.model_dump(), "term": body.term.strip(), "variants": _clean_variants(body.variants)})
+        s.add(t)
+        s.commit()
+        return _term(t)
+
+
+@app.put("/api/vocabulary/{term_id}")
+def update_term(term_id: int, body: TermIn):
+    with SessionLocal() as s:
+        t = s.get(Term, term_id)
+        if not t:
+            raise HTTPException(404)
+        for k, v in body.model_dump().items():
+            setattr(t, k, v)
+        t.term = body.term.strip()
+        t.variants = _clean_variants(body.variants)
+        s.commit()
+        return _term(t)
+
+
+class VariantIn(BaseModel):
+    variant: str
+
+
+@app.post("/api/vocabulary/{term_id}/variants")
+def add_variant(term_id: int, body: VariantIn):
+    """Quick add from a transcript: 'this wrong text should become that term'."""
+    with SessionLocal() as s:
+        t = s.get(Term, term_id)
+        if not t:
+            raise HTTPException(404)
+        t.variants = _clean_variants([*(t.variants or []), body.variant])
+        s.commit()
+        return _term(t)
+
+
+@app.delete("/api/vocabulary/{term_id}")
+def delete_term(term_id: int):
+    with SessionLocal() as s:
+        t = s.get(Term, term_id)
+        if not t:
+            raise HTTPException(404)
+        s.delete(t)
+        s.commit()
+    return {"deleted": term_id}
+
+
+class TestIn(BaseModel):
+    text: str
+
+
+@app.post("/api/vocabulary/test")
+def test_dictionary(body: TestIn):
+    text_out, changes = vocabulary.build_matcher().correct(body.text)
+    return {"text": text_out, "corrections": changes}
+
+
+@app.get("/api/vocabulary/hotwords")
+def preview_hotwords():
+    return {"enabled": settings.use_hotwords, "hotwords": vocabulary.hotwords()}
+
+
+@app.post("/api/vocabulary/import")
+def import_yaml():
+    """Merge terms from config/vocabulary.yml that are not yet in the database (e.g. after running tools/build_vocabulary.py)."""
+    return {"added": vocabulary.seed_from_yaml(force=True)}
+
+
+@app.get("/api/vocabulary/export.yml")
+def export_yaml():
+    with SessionLocal() as s:
+        terms = [{k: v for k, v in _term(t).items() if k != "id" and v not in (None, [])}
+                 for t in s.scalars(select(Term).order_by(Term.id))]
+    return PlainTextResponse(yaml.safe_dump({"terms": terms}, allow_unicode=True, sort_keys=False),
+                             media_type="text/yaml",
+                             headers={"Content-Disposition": "attachment; filename=vocabulary.yml"})
+
+
+app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
