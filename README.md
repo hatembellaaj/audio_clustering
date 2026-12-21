@@ -46,6 +46,7 @@ docker compose run --rm ollama-pull
 ```
 
 Open http://localhost:18600 and log in with `AUTH_USERNAME` / `AUTH_PASSWORD` from `.env`.
+The **?** button in the header opens a step-by-step guide; its texts are in `app/app/static/help.js`.
 
 Try the app without any model: set `PIPELINE_MODE=fake` in `.env` (instant stub output).
 

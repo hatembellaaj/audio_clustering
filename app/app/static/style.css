@@ -66,3 +66,32 @@ mark.fix.llm { background:#dcfce7; }
 .login h1 { margin:0 0 8px; font-size:20px; }
 .login p { margin:0; }
 .login button { margin-top:10px; }
+
+/* guided help */
+.help-btn { margin-left:auto; width:32px; height:32px; padding:0; border-radius:50%; background:#2563eb; font-weight:700; font-size:16px; }
+.help-btn + .logout { margin-left:0; }
+.help-open { overflow:hidden; }
+#help { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; border-radius:0; background:none; overflow:hidden; }
+#help::backdrop { background:none; }
+.help-frame { position:absolute; border:3px solid #2563eb; border-radius:10px; box-shadow:0 0 0 200vmax rgba(15,23,42,.5); transition:.25s; transition-property:left,top,width,height; }
+.help-arrow { position:absolute; left:0; top:0; width:24px; height:36px; fill:none; stroke:#60a5fa; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; transition:transform .25s; }
+.help-pop { position:absolute; left:0; top:0; width:min(420px, calc(100vw - 24px)); padding:16px 18px; background:var(--card); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.3); transition:transform .25s; }
+.help-close { position:absolute; right:8px; top:8px; z-index:1; background:none; color:var(--muted); padding:5px 9px; }
+.help-view { overflow:hidden; }
+.help-track { display:flex; transition:transform .25s; }
+.help-track section { flex:0 0 100%; min-width:0; }
+.help-track h2 { margin:2px 0 6px; font-size:16px; }
+.help-track p { margin:0; }
+.help-dots { display:flex; justify-content:center; margin:10px 0 8px; }
+.help-dots button { width:22px; height:22px; padding:6px; background:#cbd5e1; background-clip:content-box; border-radius:50%; }
+.help-dots button[aria-current] { background-color:#2563eb; }
+.help-nav { display:flex; justify-content:space-between; }
+.help-nav [data-next] { background:#2563eb; }
+#help button:focus-visible, .help-btn:focus-visible { outline:2px solid #1d2330; outline-offset:2px; }
+@media (prefers-reduced-motion:reduce) { .help-frame, .help-arrow, .help-pop, .help-track { transition:none; } }
+
+/* small screens: wide tables scroll inside their card instead of widening the page */
+@media (max-width:760px) {
+  main { grid-template-columns:minmax(0,1fr); padding:16px 12px; }
+  .card { overflow-x:auto; }
+}
