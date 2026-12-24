@@ -7,20 +7,22 @@ import tempfile
 import time
 import uuid
 import zipfile
+from collections import Counter
 from pathlib import Path, PurePath
+from typing import Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import OperationalError
 
 import yaml
 
-from . import auth, llm_verify, tasks, vocabulary
-from .config import AUDIO_EXTENSIONS, load_labels, settings
-from .db import Batch, Recording, SessionLocal, Term, init_db
+from . import auth, llm_verify, tasks, taxonomy, vocabulary
+from .config import AUDIO_EXTENSIONS, settings
+from .db import Batch, Label, Recording, SessionLocal, Term, init_db
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
@@ -46,10 +48,13 @@ def startup() -> None:
     n = vocabulary.seed_from_yaml()
     if n:
         log.info("Dictionary seeded with %s terms from %s", n, settings.vocabulary_file)
+    n = taxonomy.seed_from_yaml()
+    if n:
+        log.info("%s intents, categories and sub-categories loaded from %s", n, settings.labels_file)
 
 
 # ---------------------------------------------------------------- helpers
-def _serialize(r: Recording, full: bool = False) -> dict:
+def _serialize(r: Recording, names: taxonomy.Names, full: bool = False) -> dict:
     d = {
         "id": r.id,
         "batch_id": r.batch_id,
@@ -60,8 +65,9 @@ def _serialize(r: Recording, full: bool = False) -> dict:
         "duration_s": r.duration_s,
         "sentiment": r.sentiment,
         "appreciation": r.appreciation,
-        "intents": r.intents or [],
-        "categories": r.categories or [],
+        "intents": names.apply("intent", r.intents),
+        "categories": names.apply("category", r.categories),
+        "subcategories": names.apply("subcategory", r.subcategories),
         "created_at": r.created_at.isoformat() if r.created_at else None,
         "excerpt": (r.transcript or "")[:180],
         "n_corrections": len(r.corrections or []),
@@ -69,6 +75,7 @@ def _serialize(r: Recording, full: bool = False) -> dict:
         "llm_status": r.llm_status,
     }
     if full:
+        raw = r.analysis or {}
         d.update(
             transcript=r.transcript,
             segments=r.segments or [],
@@ -76,7 +83,9 @@ def _serialize(r: Recording, full: bool = False) -> dict:
             transcription_model=r.transcription_model,
             transcribed_at=r.transcribed_at.isoformat() if r.transcribed_at else None,
             analysed_at=r.analysed_at.isoformat() if r.analysed_at else None,
-            analysis=r.analysis,
+            analysis={**raw, "intents": names.apply("intent", raw.get("intents")),
+                      "categories": names.apply("category", raw.get("categories")),
+                      "subcategories": names.apply("subcategory", raw.get("subcategories"))},
             transcript_raw=r.transcript_raw,
             corrections=r.corrections or [],
             llm_status=r.llm_status,
@@ -86,6 +95,10 @@ def _serialize(r: Recording, full: bool = False) -> dict:
             llm_message=r.llm_message,
         )
     return d
+
+
+def _path(sub: dict) -> str:
+    return f"{sub['category_name']} › {sub['name']}"
 
 
 def _store(src: io.BufferedIOBase, filename: str) -> tuple[Path, str, int]:
@@ -181,6 +194,7 @@ def list_recordings(
     sentiment: str | None = None,
     intent: str | None = None,
     category: str | None = None,
+    subcategory: str | None = None,
     batch_id: int | None = None,
     q: str | None = None,
     limit: int = Query(100, le=1000),
@@ -205,10 +219,13 @@ def list_recordings(
             rows = [r for r in rows if any(i["id"] == intent for i in (r.intents or []))]
         if category:
             rows = [r for r in rows if any(c["id"] == category for c in (r.categories or []))]
-        if intent or category:
+        if subcategory:
+            rows = [r for r in rows if any(c["id"] == subcategory for c in (r.subcategories or []))]
+        if intent or category or subcategory:
             total = len(rows)
         rows = rows[offset: offset + limit]
-        return {"total": total, "items": [_serialize(r) for r in rows]}
+        names = taxonomy.Names(s)
+        return {"total": total, "items": [_serialize(r, names) for r in rows]}
 
 
 @app.get("/api/recordings/{rec_id}")
@@ -217,7 +234,7 @@ def get_recording(rec_id: int):
         r = s.get(Recording, rec_id)
         if not r:
             raise HTTPException(404)
-        return _serialize(r, full=True)
+        return _serialize(r, taxonomy.Names(s), full=True)
 
 
 @app.get("/api/recordings/{rec_id}/audio")
@@ -244,7 +261,6 @@ def reprocess(rec_id: int, step: str = Query("all", pattern="^(all|correction|an
 @app.post("/api/reanalyse")
 def reanalyse_all():
     """Re-run analysis (not transcription) on every transcribed recording, e.g. after editing labels."""
-    load_labels.cache_clear()
     with SessionLocal() as s:
         ids = s.scalars(select(Recording.id).where(Recording.transcript.is_not(None))).all()
         for r in s.scalars(select(Recording).where(Recording.id.in_(ids))):
@@ -294,8 +310,8 @@ def batches():
 
 @app.get("/api/labels")
 def labels():
-    load_labels.cache_clear()
-    return load_labels()
+    """Labels currently assigned by the analysis (active ones)."""
+    return taxonomy.load()
 
 
 @app.get("/api/stats")
@@ -306,20 +322,21 @@ def stats():
                                  .where(Recording.sentiment.is_not(None))
                                  .group_by(Recording.sentiment)).all())
         avg = s.scalar(select(func.avg(Recording.appreciation)))
-        intents, cats = {}, {}
-        for ints, cs in s.execute(select(Recording.intents, Recording.categories)
-                                  .where(Recording.status == "done")):
-            for i in ints or []:
-                intents[i["name"]] = intents.get(i["name"], 0) + 1
-            for c in cs or []:
-                cats[c["name"]] = cats.get(c["name"], 0) + 1
+        names = taxonomy.Names(s)
+        intents, cats, subs = Counter(), Counter(), Counter()
+        for ints, cs, ss in s.execute(select(Recording.intents, Recording.categories, Recording.subcategories)
+                                      .where(Recording.status == "done")):
+            intents.update(i["name"] for i in names.apply("intent", ints))
+            cats.update(c["name"] for c in names.apply("category", cs))
+            subs.update(_path(x) for x in names.apply("subcategory", ss))
         return {
             "total": sum(by_status.values()),
             "by_status": by_status,
             "by_sentiment": by_sent,
             "avg_appreciation": round(avg, 2) if avg is not None else None,
-            "intents": dict(sorted(intents.items(), key=lambda x: -x[1])),
-            "categories": dict(sorted(cats.items(), key=lambda x: -x[1])),
+            "intents": dict(intents.most_common()),
+            "categories": dict(cats.most_common()),
+            "subcategories": dict(subs.most_common()),
         }
 
 
@@ -328,17 +345,103 @@ def export_csv():
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
     w.writerow(["id", "fichier", "lot", "statut", "duree_s", "sentiment", "appreciation_1_5",
-                "intentions", "categories", "transcription"])
+                "intentions", "categories", "sous_categories", "transcription"])
     with SessionLocal() as s:
+        names = taxonomy.Names(s)
         for r in s.scalars(select(Recording).order_by(Recording.id)):
             w.writerow([r.id, r.original_filename, r.batch.name if r.batch else "", r.status,
                         r.duration_s, r.sentiment, r.appreciation,
-                        " | ".join(i["name"] for i in r.intents or []),
-                        " | ".join(c["name"] for c in r.categories or []),
+                        " | ".join(i["name"] for i in names.apply("intent", r.intents)),
+                        " | ".join(c["name"] for c in names.apply("category", r.categories)),
+                        " | ".join(_path(x) for x in names.apply("subcategory", r.subcategories)),
                         r.transcript or ""])
     data = "﻿" + buf.getvalue()  # BOM so Excel opens accents correctly
     return StreamingResponse(iter([data]), media_type="text/csv; charset=utf-8",
                              headers={"Content-Disposition": "attachment; filename=thermor_feedback.csv"})
+
+
+# ---------------------------------------------------------------- intents, categories, sub-categories
+class LabelIn(BaseModel):
+    name: str = Field(max_length=255)
+    hypothesis: str = Field("", max_length=500)  # empty = use the name
+    active: bool = True
+    parent_id: int | None = None  # sub-categories only
+
+
+class NewLabelIn(LabelIn):
+    kind: Literal["intent", "category", "subcategory"]
+
+
+def _label(x: Label) -> dict:
+    return {"id": x.id, "key": x.key, "kind": x.kind, "parent_id": x.parent_id, "name": x.name,
+            "hypothesis": x.hypothesis, "active": x.active}
+
+
+def _set_label(s, x: Label, body: LabelIn) -> None:
+    """Checks the values and copies them to x (not yet added to the session when it is new)."""
+    name = " ".join(body.name.split())
+    if not name:
+        raise HTTPException(400, "Le nom est obligatoire")
+    parent_id = None
+    if x.kind == taxonomy.SUBCATEGORY:
+        parent = s.get(Label, body.parent_id) if body.parent_id else None
+        if not parent or parent.kind != taxonomy.CATEGORY:
+            raise HTTPException(400, "Choisissez la catégorie de cette sous-catégorie")
+        parent_id = parent.id
+    # Compared in Python: SQLite's lower() ignores accented letters
+    for other in taxonomy.all_labels(s):
+        if (other.kind, other.parent_id) == (x.kind, parent_id) and other.id != x.id \
+                and other.name.lower() == name.lower():
+            raise HTTPException(409, f"« {other.name} » existe déjà")
+    x.name, x.parent_id, x.active = name, parent_id, body.active
+    x.hypothesis = " ".join(body.hypothesis.split()) or name
+
+
+@app.get("/api/admin/labels")
+def list_labels():
+    """Every label, inactive ones included, with the number of recordings that carry it."""
+    with SessionLocal() as s:
+        used = Counter()
+        for row in s.execute(select(Recording.intents, Recording.categories, Recording.subcategories)):
+            for kind, items in zip(taxonomy.KINDS, row):
+                used.update((kind, i["id"]) for i in items or [])
+        return [{**_label(x), "recordings": used[x.kind, x.key]} for x in taxonomy.all_labels(s)]
+
+
+@app.post("/api/admin/labels")
+def create_label(body: NewLabelIn):
+    with SessionLocal() as s:
+        x = Label(kind=body.kind)
+        _set_label(s, x, body)
+        x.key = taxonomy.unique_key(s, x.kind, x.name)
+        x.position = (s.scalar(select(func.max(Label.position)).where(Label.kind == x.kind)) or 0) + 1
+        s.add(x)
+        s.commit()
+        return _label(x)
+
+
+@app.put("/api/admin/labels/{label_id}")
+def update_label(label_id: int, body: LabelIn):
+    with SessionLocal() as s:
+        x = s.get(Label, label_id)
+        if not x:
+            raise HTTPException(404, "Cet élément n'existe plus")
+        _set_label(s, x, body)
+        s.commit()
+        return _label(x)
+
+
+@app.delete("/api/admin/labels/{label_id}")
+def delete_label(label_id: int):
+    """Deletes a label; a category goes with its sub-categories. Recordings keep it until re-analysed."""
+    with SessionLocal() as s:
+        x = s.get(Label, label_id)
+        if not x:
+            raise HTTPException(404, "Cet élément n'existe plus")
+        s.execute(delete(Label).where(Label.parent_id == label_id))
+        s.delete(x)
+        s.commit()
+    return {"deleted": label_id}
 
 
 # ---------------------------------------------------------------- dictionary

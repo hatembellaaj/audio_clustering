@@ -46,7 +46,7 @@ dialog::backdrop { background:rgba(0,0,0,.35); }
 pre.err { white-space:pre-wrap; background:#fef2f2; padding:10px; border-radius:6px; font-size:12px; }
 .ok { color:var(--pos); } .warn { color:var(--neu); }
 
-.tabs { display:flex; gap:6px; margin-bottom:-10px; }
+.tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:-10px; }
 .tab { background:#eef0f3; color:var(--ink); border-radius:8px 8px 0 0; }
 .tab.active { background:var(--accent); color:#fff; }
 #dRows input[type=text] { width:100%; }
@@ -66,6 +66,25 @@ mark.fix.llm { background:#dcfce7; }
 .login h1 { margin:0 0 8px; font-size:20px; }
 .login p { margin:0; }
 .login button { margin-top:10px; }
+
+/* administration */
+.tag.subcat { background:none; border:1px solid var(--line); }
+#admin h3 { font-size:14px; margin:22px 0 0; }
+#admin h2 + .sub { margin:0 0 8px; max-width:95ch; }
+.adm-status { min-height:34px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+.adm-new { flex-wrap:wrap; margin-bottom:8px; }
+.adm-new input { flex:1 1 200px; }
+.adm-new select { max-width:320px; }
+.adm tbody tr { cursor:default; }
+.adm td { vertical-align:middle; }
+.adm th:nth-child(2) { width:38%; }
+.adm input[type=text] { width:100%; min-width:180px; }
+.adm select { max-width:200px; }
+.adm .num { font-variant-numeric:tabular-nums; }
+.adm .acts { text-align:right; white-space:nowrap; }
+.adm .category input[data-f=name] { font-weight:600; }
+.adm .subcategory td:first-child { padding-left:34px; }
+.adm .off input[type=text], .adm .off select { color:var(--muted); background:var(--bg); }
 
 /* guided help */
 .help-btn { margin-left:auto; width:32px; height:32px; padding:0; border-radius:50%; background:#2563eb; font-weight:700; font-size:16px; }

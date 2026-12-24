@@ -76,7 +76,8 @@ def process_recording(recording_id: int, step: str = "all") -> None:
         _set(recording_id, status="analysing", error=None)
         a = analyze.analyse(transcript)
         _set(recording_id, sentiment=a["sentiment"], appreciation=a["appreciation"],
-             intents=a["intents"], categories=a["categories"], analysis=a["raw"],
+             intents=a["intents"], categories=a["categories"],
+             subcategories=a["subcategories"], analysis=a["raw"],
              analysed_at=utcnow(), status="done")
     except Exception as e:  # noqa: BLE001
         log.exception("Recording %s failed", recording_id)

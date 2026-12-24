@@ -52,6 +52,9 @@ $("#send").addEventListener("click", async () => {
 
 // ---------- list
 const tags = (arr) => (arr || []).map((x) => `<span class="tag" title="score ${x.score}">${esc(x.name)}</span>`).join("");
+// Each category followed by its own sub-categories
+const catTags = (r) => (r.categories || []).map((c) => tags([c]) + (r.subcategories || []).filter((x) => x.category_id === c.id)
+  .map((x) => `<span class="tag subcat" title="score ${x.score}">› ${esc(x.name)}</span>`).join("")).join("<br>");
 const sentCell = (r) => r.sentiment ? `<span class="sent-${r.sentiment}">${SENT[r.sentiment]}</span> <small>${r.appreciation}/5</small>` : "";
 
 async function loadRows() {
@@ -61,6 +64,7 @@ async function loadRows() {
   if ($("#fSentiment").value) p.set("sentiment", $("#fSentiment").value);
   if ($("#fIntent").value) p.set("intent", $("#fIntent").value);
   if ($("#fCategory").value) p.set("category", $("#fCategory").value);
+  if ($("#fSubcategory").value) p.set("subcategory", $("#fSubcategory").value);
   const j = await (await fetch(`/api/recordings?${p}`)).json();
   $("#rows").innerHTML = j.items.map((r) => `
     <tr data-id="${r.id}">
@@ -70,7 +74,7 @@ async function loadRows() {
       <td>${fmtDur(r.duration_s)}</td>
       <td>${sentCell(r)}</td>
       <td>${tags(r.intents)}</td>
-      <td>${tags(r.categories)}</td>
+      <td>${catTags(r)}</td>
       <td class="excerpt">${esc(r.excerpt)}${r.n_corrections ? ` <span class="tag" title="corrections du dictionnaire">${r.n_corrections} dico</span>` : ""}${r.n_llm_changes ? ` <span class="tag" title="corrections du LLM">${r.n_llm_changes} LLM</span>` : ""}${r.llm_status === "skipped" ? ` <span class="tag" title="LLM indisponible">non vérifié</span>` : ""}</td>
     </tr>`).join("") || `<tr><td colspan="8" class="sub">Aucun enregistrement.</td></tr>`;
 }
@@ -89,7 +93,7 @@ async function loadStats() {
     <div class="kpi"><b>${pending}</b><span>en cours</span></div>
     <div class="kpi"><b>${s.avg_appreciation ?? "—"}</b><span>appréciation moyenne /5</span></div>
     <div class="kpi"><b><span class="sent-positif">${s.by_sentiment.positif || 0}</span> · <span class="sent-neutre">${s.by_sentiment.neutre || 0}</span> · <span class="sent-negatif">${s.by_sentiment.negatif || 0}</span></b><span>positif · neutre · négatif</span></div>
-    ${bars("Intentions", s.intents)}${bars("Catégories", s.categories)}
+    ${bars("Intentions", s.intents)}${bars("Catégories", s.categories)}${bars("Sous-catégories", s.subcategories)}
     <div class="kpi"><b id="llmState">…</b><span>LLM de vérification</span></div>`;
   fetch("/api/llm").then((x) => x.json()).then((l) => {
     $("#llmState").innerHTML = !l.enabled ? "désactivé" : !l.reachable ? '<span class="sent-negatif">injoignable</span>'
@@ -98,11 +102,26 @@ async function loadStats() {
   return pending;
 }
 
+let categories = [];
+const opts = (arr) => arr.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+// Replaces the choices of a filter (the first one means "all") and keeps the selection if it still exists
+function fillFilter(sel, html) {
+  const el = $(sel), before = el.value;
+  el.innerHTML = el.options[0].outerHTML + html;
+  el.value = before;
+  if (el.selectedIndex < 0) el.value = "";
+}
+function fillSubcategories() {
+  const chosen = $("#fCategory").value;
+  fillFilter("#fSubcategory", categories.filter((c) => c.subcategories.length && (!chosen || c.id === chosen))
+    .map((c) => `<optgroup label="${esc(c.name)}">${opts(c.subcategories)}</optgroup>`).join(""));
+}
 async function loadLabels() {
   const l = await (await fetch("/api/labels")).json();
-  const opts = (arr) => arr.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
-  $("#fIntent").insertAdjacentHTML("beforeend", opts(l.intents.labels));
-  $("#fCategory").insertAdjacentHTML("beforeend", opts(l.feedback_categories.labels));
+  categories = l.feedback_categories.labels;
+  fillFilter("#fIntent", opts(l.intents.labels));
+  fillFilter("#fCategory", opts(categories));
+  fillSubcategories();
 }
 
 const LLM_STATUS = { ok: "vérifiée", partial: "partiellement vérifiée", skipped: "non vérifiée (LLM indisponible)", disabled: "vérification désactivée", error: "erreur" };
@@ -154,6 +173,7 @@ async function openDetail(id) {
     <div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:14px">
       <div><h2>Intentions (scores)</h2>${scoreList(r.analysis?.intents)}</div>
       <div><h2>Catégories (scores)</h2>${scoreList(r.analysis?.categories)}</div>
+      ${r.analysis?.subcategories?.length ? `<div><h2>Sous-catégories (scores)</h2>${scoreList(r.analysis.subcategories.map((x) => ({ ...x, name: `${x.category_name} › ${x.name}` })))}</div>` : ""}
     </div>
     <div class="row">
       <button class="secondary" data-act="correction">Ré-appliquer dictionnaire + LLM</button>
@@ -200,7 +220,8 @@ $("#reanalyse").addEventListener("click", async (e) => {
 
 let t;
 ["#q"].forEach((s) => $(s).addEventListener("input", () => { clearTimeout(t); t = setTimeout(loadRows, 300); }));
-["#fStatus", "#fSentiment", "#fIntent", "#fCategory"].forEach((s) => $(s).addEventListener("change", loadRows));
+$("#fCategory").addEventListener("change", fillSubcategories); // before loadRows
+["#fStatus", "#fSentiment", "#fIntent", "#fCategory", "#fSubcategory"].forEach((s) => $(s).addEventListener("change", loadRows));
 
 async function refresh() {
   const pending = await loadStats();
@@ -214,9 +235,9 @@ async function poll() {
 // ---------- tabs
 document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => {
   document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
-  $("#recs").hidden = b.dataset.tab !== "recs";
-  $("#dict").hidden = b.dataset.tab !== "dict";
+  ["recs", "dict", "admin"].forEach((id) => ($(`#${id}`).hidden = b.dataset.tab !== id));
   if (b.dataset.tab === "dict") loadDict();
+  if (b.dataset.tab === "admin") loadAdmin();
 }));
 
 // ---------- dictionary
