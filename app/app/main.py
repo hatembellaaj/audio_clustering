@@ -53,7 +53,7 @@ def startup() -> None:
         log.info("%s analysis labels loaded from %s", n, settings.labels_file)
     n = taxonomy.upgrade_descriptions()
     if n:
-        log.info("%s label descriptions turned into full sentences", n)
+        log.info("%s label descriptions brought up to date", n)
 
 
 # ---------------------------------------------------------------- helpers

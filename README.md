@@ -120,7 +120,7 @@ speech-recognition errors (misheard words, brand names, homophones). It must not
 summarise or add anything, and answers in a strict JSON schema.
 
 Guardrails: a proposal is **refused** and the original kept when it is less than 70 % similar
-to the original (`LLM_MIN_SIMILARITY`) or changes its length a lot. Every accepted change and
+to the original (`LLM_MIN_SIMILARITY`) or changes its length a lot, or adds or removes more than 2 words in one place. Every accepted change and
 every refused proposal is stored and shown in the recording view (green highlight = LLM,
 yellow = dictionary), so you can audit what the LLM did. If Ollama is down or the model is not
 downloaded, the recording is processed anyway and flagged "non vérifié"; the KPI bar shows
@@ -138,6 +138,7 @@ so nothing needs training. The *description* is what the model compares with the
   apply them to past recordings (analysis only, no re-transcription). A rename shows at once everywhere.
 - Each description is tested against short passages (about 30 words). Write a full, precise sentence
   ("Il y a une fuite d'eau."): broad subjects ("la qualité du produit") match almost anything or nothing.
+  Several wordings can be separated by " / "; the best one counts.
 - Nothing is assigned below the threshold, so a recording can have no intent or category at all.
 - A category is found through its own description or through one of its sub-categories. The categories of
   the marketing axes are only found through their sub-categories.

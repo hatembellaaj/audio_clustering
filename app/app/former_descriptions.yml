@@ -1,5 +1,5 @@
-# Default descriptions before they became full sentences. Used once, by taxonomy.upgrade_descriptions(),
-# to recognise the ones nobody edited and replace them with the current defaults of labels.yml.
+# Previous default descriptions. taxonomy.upgrade_descriptions() uses them to recognise the ones nobody
+# edited and replace them with the current defaults of labels.yml.
 intent:
   panne: signaler une panne ou un appareil qui ne fonctionne pas
   intervention: demander l'intervention d'un technicien ou du service après-vente
@@ -48,3 +48,5 @@ subcategory:
   notice_manquante: une notice manquante ou introuvable
   prix_produit: le prix d'achat du produit
   cout_reparation: le coût de la réparation ou des pièces
+behavior_sub:
+  envisage_changement: Le client achètera une autre marque la prochaine fois.

@@ -79,30 +79,35 @@ def seed_from_yaml() -> int:
 
 
 def upgrade_descriptions() -> int:
-    """Turn the descriptions of older databases ("une fuite d'eau") into full sentences, once.
+    """Bring the descriptions of older databases up to date.
 
-    Default ones become the current default. Edited ones are kept, inside the sentence that was
-    previously built around them at each analysis. Returns the number of labels changed."""
+    Default ones become the current default, so a better wording reaches existing installations.
+    In the oldest databases, descriptions were not full sentences ("une fuite d'eau"): edited ones are
+    kept, inside the sentence that was previously built around them at each analysis.
+    Returns the number of labels changed."""
     around = {INTENT: "Le client appelle pour {}.", CATEGORY: "Ce retour concerne {}.",
               SUBCATEGORY: "Ce retour concerne {}."}
     doc = _file()
     current = {INTENT: {x["id"]: x["hypothesis"] for x in doc["intents"]["labels"]},
                CATEGORY: {x["id"]: x["hypothesis"] for x in doc["feedback_categories"]["labels"]},
-               SUBCATEGORY: {x["id"]: x["hypothesis"] for c in doc["feedback_categories"]["labels"]
-                             for x in c.get("subcategories") or []}}
+               **{child: {x["id"]: x["hypothesis"] for c in doc.get(SECTIONS[parent], {}).get("labels") or []
+                          for x in c.get("subcategories") or []} for parent, child in CHILD.items()}}
     with open(Path(__file__).parent / "former_descriptions.yml", encoding="utf-8") as f:
         former = yaml.safe_load(f)
     with SessionLocal() as s:
-        rows = list(s.scalars(select(Label).where(Label.full_sentence.is_(None))))
-        for x in rows:
-            if x.kind in around:
-                if x.hypothesis == former[x.kind].get(x.key) and x.key in current[x.kind]:
+        n = 0
+        for x in s.scalars(select(Label)):
+            if x.full_sentence and x.hypothesis != former.get(x.kind, {}).get(x.key):
+                continue
+            n += 1
+            if x.kind in current:
+                if x.hypothesis == former.get(x.kind, {}).get(x.key) and x.key in current[x.kind]:
                     x.hypothesis = current[x.kind][x.key]
-                else:
+                elif x.kind in around:
                     x.hypothesis = around[x.kind].replace("{}", x.hypothesis)
             x.full_sentence = True
         s.commit()
-    return len(rows)
+    return n
 
 
 def all_labels(session) -> list[Label]:

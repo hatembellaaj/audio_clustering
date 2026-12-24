@@ -8,7 +8,8 @@
 #   id             stable key stored in the database
 #   name           what the UI shows
 #   hypothesis     French sentence the NLI model tests against each passage of the transcript. A full,
-#                  precise sentence works much better than a broad subject.
+#                  precise sentence works much better than a broad subject. Several wordings can be
+#                  separated by " / ", the best one counts; "Je ..." suits what customers say of themselves.
 #   subcategories  (optional, not for intents) same fields. In attitude and behavior, the sentence of a
 #                  category is only used when it has no sub-categories.
 
@@ -277,7 +278,7 @@ behavior:
           hypothesis: Le client est passé d'une autre marque à Thermor.
         - id: envisage_changement
           name: Envisage de changer
-          hypothesis: Le client achètera une autre marque la prochaine fois.
+          hypothesis: Je ne rachèterai pas chez vous. / Je ne rachèterai pas cette marque. / Je prendrai une autre marque la prochaine fois.
     - id: projet
       name: Projet d'achat
       hypothesis: Le client veut acheter un appareil.
