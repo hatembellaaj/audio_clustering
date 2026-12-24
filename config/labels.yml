@@ -1,14 +1,14 @@
-# Starting list of intents, feedback categories and sub-categories. It is copied to the database
-# the first time the app starts; from then on, manage the lists in the "Administration" tab:
-# later edits to the labels in this file are ignored.
+# Starting lists of intents, feedback categories and marketing axes (attitude, behavior), with their
+# sub-categories. A list is copied to the database when the app starts and finds it empty; from then
+# on, manage it in the "Administration" tab: later edits to its labels in this file are ignored.
 # threshold and hypothesis_template are always read from this file (sub-categories use the ones
-# of feedback_categories).
+# of their list).
 #
 # Each label has:
 #   id             stable key stored in the database
 #   name           what the UI shows
 #   hypothesis     French phrase the NLI model tests against the transcript
-#   subcategories  (categories only, optional) same fields
+#   subcategories  (optional, not for intents) same fields
 
 intents:
   hypothesis_template: "Le client appelle pour {}."
@@ -164,3 +164,151 @@ feedback_categories:
         - id: cout_reparation
           name: Coût de la réparation
           hypothesis: le coût de la réparation ou des pièces
+
+# Marketing axis "Attitude": what the customer thinks of the brand and products, alone or against competitors
+attitude:
+  hypothesis_template: "Le client exprime {}."
+  threshold: 0.8        # stricter than above: no label at all is better than a wrong one
+  labels:
+    - id: image_marque
+      name: Image de la marque
+      hypothesis: une opinion sur une marque
+      subcategories:
+        - id: confiance
+          name: Confiance / bonne réputation
+          hypothesis: sa confiance dans une marque
+        - id: attachement
+          name: Attachement à la marque
+          hypothesis: son attachement à une marque
+        - id: mefiance
+          name: Méfiance / perte de confiance
+          hypothesis: sa méfiance ou sa perte de confiance envers une marque
+        - id: marque_en_declin
+          name: "« C'était mieux avant »"
+          hypothesis: l'idée qu'une marque était meilleure avant
+    - id: jugement_produit
+      name: Jugement sur les produits
+      hypothesis: une opinion sur la qualité d'un produit
+      subcategories:
+        - id: produit_apprecie
+          name: Produit apprécié
+          hypothesis: sa satisfaction à propos d'un produit
+        - id: produit_critique
+          name: Produit critiqué
+          hypothesis: sa déception à propos d'un produit
+        - id: avis_mitige
+          name: Avis mitigé
+          hypothesis: un avis partagé, avec du bon et du mauvais
+    - id: comparaison
+      name: Comparaison avec la concurrence
+      hypothesis: une comparaison entre deux marques
+      subcategories:
+        - id: thermor_meilleur
+          name: Thermor meilleur
+          hypothesis: l'idée que Thermor est meilleur que ses concurrents
+        - id: thermor_equivalent
+          name: Thermor équivalent
+          hypothesis: l'idée que Thermor et ses concurrents se valent
+        - id: thermor_moins_bon
+          name: Thermor moins bon
+          hypothesis: l'idée que Thermor est moins bon que ses concurrents
+    - id: valeur
+      name: Rapport qualité-prix perçu
+      hypothesis: une opinion sur le prix d'une marque ou d'un produit
+      subcategories:
+        - id: bon_rapport
+          name: Bon rapport qualité-prix
+          hypothesis: l'idée que le prix est justifié
+        - id: trop_cher
+          name: Trop cher
+          hypothesis: l'idée que le prix est trop élevé
+        - id: moins_cher_ailleurs
+          name: Moins cher à la concurrence
+          hypothesis: l'idée qu'une autre marque est moins chère
+    - id: recommandation
+      name: Recommandation
+      hypothesis: l'intention de recommander ou de déconseiller une marque ou un produit
+      subcategories:
+        - id: recommande
+          name: Recommande
+          hypothesis: sa volonté de recommander une marque ou un produit
+        - id: deconseille
+          name: Déconseille
+          hypothesis: sa volonté de déconseiller une marque ou un produit
+
+# Marketing axis "Comportement": what the customer buys, no longer buys or plans to buy, and why
+behavior:
+  hypothesis_template: "Le client évoque {}."
+  threshold: 0.8        # stricter than above: no label at all is better than a wrong one
+  labels:
+    - id: fidelite
+      name: Fidélité / rachat
+      hypothesis: sa fidélité à une marque ou à un produit
+      subcategories:
+        - id: achat_exclusif
+          name: Achat exclusif
+          hypothesis: le fait de n'acheter qu'une seule marque ou qu'un seul produit
+        - id: rachat
+          name: Rachat de la même marque
+          hypothesis: le rachat d'un appareil de la même marque
+        - id: client_ancien
+          name: Client de longue date
+          hypothesis: le fait d'être équipé de la même marque depuis longtemps
+    - id: abandon
+      name: Arrêt d'achat
+      hypothesis: sa décision de ne plus acheter une marque ou un produit
+      subcategories:
+        - id: abandon_qualite
+          name: À cause de la qualité / des pannes
+          hypothesis: l'arrêt de ses achats à cause de pannes ou d'une mauvaise qualité
+        - id: abandon_sav
+          name: À cause du SAV
+          hypothesis: l'arrêt de ses achats à cause du service après-vente
+        - id: abandon_prix
+          name: À cause du prix
+          hypothesis: l'arrêt de ses achats à cause du prix
+        - id: abandon_disponibilite
+          name: À cause de la disponibilité / des délais
+          hypothesis: l'arrêt de ses achats à cause d'un produit indisponible ou de délais de livraison
+    - id: changement
+      name: Changement de marque
+      hypothesis: un changement de marque
+      subcategories:
+        - id: vers_concurrent
+          name: Parti vers un concurrent
+          hypothesis: l'achat d'une marque concurrente à la place de Thermor
+        - id: vers_thermor
+          name: Venu vers Thermor
+          hypothesis: l'achat de Thermor à la place d'une autre marque
+        - id: envisage_changement
+          name: Envisage de changer
+          hypothesis: l'idée de changer de marque au prochain achat
+    - id: projet
+      name: Projet d'achat
+      hypothesis: un projet d'achat
+      subcategories:
+        - id: remplacement
+          name: Remplacement d'un appareil
+          hypothesis: le remplacement d'un ancien appareil
+        - id: nouvel_equipement
+          name: Nouvel équipement / travaux
+          hypothesis: l'achat d'un appareil pour des travaux ou un logement neuf
+        - id: hesitation
+          name: Hésitation entre plusieurs marques
+          hypothesis: une hésitation entre plusieurs marques ou produits
+    - id: critere_choix
+      name: Critère de choix
+      hypothesis: la raison pour laquelle il choisit une marque ou un produit
+      subcategories:
+        - id: choix_prix
+          name: Prix / promotion
+          hypothesis: un achat motivé par le prix ou une promotion
+        - id: choix_professionnel
+          name: Conseil d'un professionnel
+          hypothesis: un achat conseillé par un installateur ou un vendeur
+        - id: choix_avis
+          name: Avis / bouche-à-oreille
+          hypothesis: un achat motivé par des avis ou par l'entourage
+        - id: choix_performance
+          name: Performance / économies d'énergie
+          hypothesis: un achat motivé par les performances ou les économies d'énergie

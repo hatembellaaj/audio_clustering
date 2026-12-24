@@ -6,6 +6,9 @@ Containerized web app that takes French customer recordings, **transcribes them 
 - **Intentions** (why the customer called: breakdown, SAV request, warranty, information…)
 - **Appréciation** (customer sentiment, a 1–5 score plus positive / neutral / negative)
 - **Catégories de retour** (what the feedback is about: product quality, comfort, energy use, noise, SAV delays…), each with its own **sous-catégories**
+- Two marketing axes, each with categories and sub-categories, and the sentence that expresses them:
+  - **Attitude**: opinion on the brand and products, alone or against competitors ("Thermor est moins bon que Daikin sur les clims")
+  - **Comportement**: buying behaviour ("je n'achète que…", "je ne commande plus de… car…")
 
 ## Architecture
 
@@ -126,7 +129,7 @@ the LLM state. Re-run with **Ré-appliquer dictionnaire + LLM** (one recording) 
 
 ## Customising the analysis
 
-Intents, categories and sub-categories are managed in the **Administration** tab: add, rename,
+Intents, categories, marketing axes and their sub-categories are managed in the **Administration** tab: add, rename,
 describe, deactivate, delete, or move a sub-category to another category. They are classified
 **zero-shot** (multilingual NLI model `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7`),
 so nothing needs training. The *description* is what the model compares with the transcript.
@@ -135,10 +138,13 @@ so nothing needs training. The *description* is what the model compares with the
   apply them to past recordings (analysis only, no re-transcription). A rename shows at once everywhere.
 - Sub-categories are only tested for the categories found in a recording, and one is assigned only
   when its score reaches the threshold: a recording can have a category without a sub-category.
+- The marketing axes are tested on short passages (about 30 words) with a stricter threshold (0.8), and
+  nothing is assigned when no passage reaches it: most calls express no attitude or buying behaviour.
+  The matching passage is stored, shown in the recording view and exported.
 - Deleted items stay on past recordings until these are re-analysed.
 
-The database is the live copy. [`config/labels.yml`](config/labels.yml) fills it on first start, and
-still holds the score thresholds. Its sub-categories are a starting proposal, to adapt to your needs.
+The database is the live copy. [`config/labels.yml`](config/labels.yml) fills the lists that are
+empty at startup, and still holds the score thresholds. Its sub-categories and marketing axes are a starting proposal, to adapt to your needs.
 
 Sentiment uses `cmarkea/distilcamembert-base-sentiment` (French reviews, 1–5 stars), averaged
 over the call.
@@ -168,7 +174,7 @@ default), and the app port must not be reachable directly from the Internet.
 | Method | Path | |
 |---|---|---|
 | POST | `/api/recordings` | multipart `files` (one or many; `.zip` unpacked), optional `batch_name` |
-| GET | `/api/recordings` | filters: `status`, `sentiment`, `intent`, `category`, `subcategory`, `batch_id`, `q` |
+| GET | `/api/recordings` | filters: `status`, `sentiment`, `intent`, `category`, `subcategory`, `attitude`, `attitude_sub`, `behavior`, `behavior_sub`, `batch_id`, `q` |
 | GET | `/api/recordings/{id}` | full transcript, segments, scores |
 | GET | `/api/recordings/{id}/audio` | original file |
 | POST | `/api/recordings/{id}/reprocess?step=all\|correction\|analysis` | |
@@ -181,7 +187,7 @@ default), and the app port must not be reachable directly from the Internet.
 | POST | `/api/vocabulary/{id}/variants` | add a known wrong transcription |
 | POST | `/api/vocabulary/test` | `{"text": "..."}` → corrected text |
 | GET | `/api/vocabulary/hotwords`, `/api/vocabulary/export.yml` | |
-| GET/POST | `/api/admin/labels` | list / add intents, categories, sub-categories (`kind`, `name`, `hypothesis`, `parent_id`) |
+| GET/POST | `/api/admin/labels` | list / add labels (`kind`: `intent`, `category`, `subcategory`, `attitude`, `attitude_sub`, `behavior`, `behavior_sub`; `name`, `hypothesis`, `parent_id`) |
 | PUT/DELETE | `/api/admin/labels/{id}` | edit / delete one (a category is deleted with its sub-categories) |
 | GET | `/api/stats`, `/api/batches`, `/api/labels`, `/api/export.csv` | |
 

@@ -68,6 +68,10 @@ mark.fix.llm { background:#dcfce7; }
 .login button { margin-top:10px; }
 
 /* administration */
+.dlg details + h2, .dlg .verbatim + h2 { margin-top:14px; }
+.verbatim { margin:0 0 8px; padding-left:10px; border-left:3px solid var(--line); }
+.adm-nav { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+#admin .adm-note { margin:2px 0 0; }
 .tag.subcat { background:none; border:1px solid var(--line); }
 #admin h3 { font-size:14px; margin:22px 0 0; }
 #admin h2 + .sub { margin:0 0 8px; max-width:95ch; }
@@ -82,8 +86,8 @@ mark.fix.llm { background:#dcfce7; }
 .adm select { max-width:200px; }
 .adm .num { font-variant-numeric:tabular-nums; }
 .adm .acts { text-align:right; white-space:nowrap; }
-.adm .category input[data-f=name] { font-weight:600; }
-.adm .subcategory td:first-child { padding-left:34px; }
+.adm .parent input[data-f=name] { font-weight:600; }
+.adm .child td:first-child { padding-left:34px; }
 .adm .off input[type=text], .adm .off select { color:var(--muted); background:var(--bg); }
 
 /* guided help */
