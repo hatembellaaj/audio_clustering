@@ -50,7 +50,10 @@ def startup() -> None:
         log.info("Dictionary seeded with %s terms from %s", n, settings.vocabulary_file)
     n = taxonomy.seed_from_yaml()
     if n:
-        log.info("%s intents, categories and sub-categories loaded from %s", n, settings.labels_file)
+        log.info("%s analysis labels loaded from %s", n, settings.labels_file)
+    n = taxonomy.upgrade_descriptions()
+    if n:
+        log.info("%s label descriptions turned into full sentences", n)
 
 
 # ---------------------------------------------------------------- helpers
@@ -68,6 +71,7 @@ def _serialize(r: Recording, names: taxonomy.Names, full: bool = False) -> dict:
         "intents": names.apply("intent", r.intents),
         "categories": names.apply("category", r.categories),
         "subcategories": names.apply("subcategory", r.subcategories),
+        "axes": names.apply_axes(r.axes),
         "created_at": r.created_at.isoformat() if r.created_at else None,
         "excerpt": (r.transcript or "")[:180],
         "n_corrections": len(r.corrections or []),
@@ -85,7 +89,8 @@ def _serialize(r: Recording, names: taxonomy.Names, full: bool = False) -> dict:
             analysed_at=r.analysed_at.isoformat() if r.analysed_at else None,
             analysis={**raw, "intents": names.apply("intent", raw.get("intents")),
                       "categories": names.apply("category", raw.get("categories")),
-                      "subcategories": names.apply("subcategory", raw.get("subcategories"))},
+                      "subcategories": names.apply("subcategory", raw.get("subcategories")),
+                      "axes": names.apply_axes(raw.get("axes"))},
             transcript_raw=r.transcript_raw,
             corrections=r.corrections or [],
             llm_status=r.llm_status,
@@ -99,6 +104,13 @@ def _serialize(r: Recording, names: taxonomy.Names, full: bool = False) -> dict:
 
 def _path(sub: dict) -> str:
     return f"{sub['category_name']} › {sub['name']}"
+
+
+def _axis_cells(found: dict) -> list[str]:
+    """CSV cells of a marketing axis: categories, sub-categories, distinct quotes."""
+    cats, subs = found["categories"], found["subcategories"]
+    return [" | ".join(c["name"] for c in cats), " | ".join(_path(x) for x in subs),
+            " | ".join(dict.fromkeys(x["quote"] for x in [*subs, *cats]))]
 
 
 def _store(src: io.BufferedIOBase, filename: str) -> tuple[Path, str, int]:
@@ -195,6 +207,10 @@ def list_recordings(
     intent: str | None = None,
     category: str | None = None,
     subcategory: str | None = None,
+    attitude: str | None = None,
+    attitude_sub: str | None = None,
+    behavior: str | None = None,
+    behavior_sub: str | None = None,
     batch_id: int | None = None,
     q: str | None = None,
     limit: int = Query(100, le=1000),
@@ -221,7 +237,13 @@ def list_recordings(
             rows = [r for r in rows if any(c["id"] == category for c in (r.categories or []))]
         if subcategory:
             rows = [r for r in rows if any(c["id"] == subcategory for c in (r.subcategories or []))]
-        if intent or category or subcategory:
+        axis_filters = [("attitude", "categories", attitude), ("attitude", "subcategories", attitude_sub),
+                        ("behavior", "categories", behavior), ("behavior", "subcategories", behavior_sub)]
+        for axis, level, wanted in axis_filters:
+            if wanted:
+                rows = [r for r in rows
+                        if any(x["id"] == wanted for x in (r.axes or {}).get(axis, {}).get(level, []))]
+        if intent or category or subcategory or any(wanted for *_, wanted in axis_filters):
             total = len(rows)
         rows = rows[offset: offset + limit]
         names = taxonomy.Names(s)
@@ -324,11 +346,15 @@ def stats():
         avg = s.scalar(select(func.avg(Recording.appreciation)))
         names = taxonomy.Names(s)
         intents, cats, subs = Counter(), Counter(), Counter()
-        for ints, cs, ss in s.execute(select(Recording.intents, Recording.categories, Recording.subcategories)
-                                      .where(Recording.status == "done")):
+        axes = {axis: {"categories": Counter(), "subcategories": Counter()} for axis in taxonomy.AXES}
+        for ints, cs, ss, ax in s.execute(select(Recording.intents, Recording.categories, Recording.subcategories,
+                                                 Recording.axes).where(Recording.status == "done")):
             intents.update(i["name"] for i in names.apply("intent", ints))
             cats.update(c["name"] for c in names.apply("category", cs))
             subs.update(_path(x) for x in names.apply("subcategory", ss))
+            for axis, found in names.apply_axes(ax).items():
+                axes[axis]["categories"].update(c["name"] for c in found["categories"])
+                axes[axis]["subcategories"].update(_path(x) for x in found["subcategories"])
         return {
             "total": sum(by_status.values()),
             "by_status": by_status,
@@ -337,6 +363,8 @@ def stats():
             "intents": dict(intents.most_common()),
             "categories": dict(cats.most_common()),
             "subcategories": dict(subs.most_common()),
+            "axes": {axis: {level: dict(c.most_common()) for level, c in levels.items()}
+                     for axis, levels in axes.items()},
         }
 
 
@@ -345,7 +373,9 @@ def export_csv():
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
     w.writerow(["id", "fichier", "lot", "statut", "duree_s", "sentiment", "appreciation_1_5",
-                "intentions", "categories", "sous_categories", "transcription"])
+                "intentions", "categories", "sous_categories",
+                "attitude", "attitude_sous_categories", "attitude_verbatims",
+                "comportement", "comportement_sous_categories", "comportement_verbatims", "transcription"])
     with SessionLocal() as s:
         names = taxonomy.Names(s)
         for r in s.scalars(select(Recording).order_by(Recording.id)):
@@ -354,13 +384,14 @@ def export_csv():
                         " | ".join(i["name"] for i in names.apply("intent", r.intents)),
                         " | ".join(c["name"] for c in names.apply("category", r.categories)),
                         " | ".join(_path(x) for x in names.apply("subcategory", r.subcategories)),
+                        *(cell for found in names.apply_axes(r.axes).values() for cell in _axis_cells(found)),
                         r.transcript or ""])
     data = "﻿" + buf.getvalue()  # BOM so Excel opens accents correctly
     return StreamingResponse(iter([data]), media_type="text/csv; charset=utf-8",
                              headers={"Content-Disposition": "attachment; filename=thermor_feedback.csv"})
 
 
-# ---------------------------------------------------------------- intents, categories, sub-categories
+# ---------------------------------------------------------------- intents, categories, marketing axes
 class LabelIn(BaseModel):
     name: str = Field(max_length=255)
     hypothesis: str = Field("", max_length=500)  # empty = use the name
@@ -369,7 +400,7 @@ class LabelIn(BaseModel):
 
 
 class NewLabelIn(LabelIn):
-    kind: Literal["intent", "category", "subcategory"]
+    kind: Literal[taxonomy.KINDS]
 
 
 def _label(x: Label) -> dict:
@@ -383,9 +414,9 @@ def _set_label(s, x: Label, body: LabelIn) -> None:
     if not name:
         raise HTTPException(400, "Le nom est obligatoire")
     parent_id = None
-    if x.kind == taxonomy.SUBCATEGORY:
+    if x.kind in taxonomy.PARENT:
         parent = s.get(Label, body.parent_id) if body.parent_id else None
-        if not parent or parent.kind != taxonomy.CATEGORY:
+        if not parent or parent.kind != taxonomy.PARENT[x.kind]:
             raise HTTPException(400, "Choisissez la catégorie de cette sous-catégorie")
         parent_id = parent.id
     # Compared in Python: SQLite's lower() ignores accented letters
@@ -402,8 +433,12 @@ def list_labels():
     """Every label, inactive ones included, with the number of recordings that carry it."""
     with SessionLocal() as s:
         used = Counter()
-        for row in s.execute(select(Recording.intents, Recording.categories, Recording.subcategories)):
-            for kind, items in zip(taxonomy.KINDS, row):
+        for ints, cats, subs, axes in s.execute(select(Recording.intents, Recording.categories,
+                                                       Recording.subcategories, Recording.axes)):
+            lists = {"intent": ints, "category": cats, "subcategory": subs}
+            for axis, found in (axes or {}).items():
+                lists |= {axis: found["categories"], taxonomy.CHILD[axis]: found["subcategories"]}
+            for kind, items in lists.items():
                 used.update((kind, i["id"]) for i in items or [])
         return [{**_label(x), "recordings": used[x.kind, x.key]} for x in taxonomy.all_labels(s)]
 

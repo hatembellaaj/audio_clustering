@@ -1,11 +1,12 @@
-"""Intents, feedback categories and sub-categories.
+"""Intents, feedback categories and marketing axes (attitude, behavior), with their sub-categories.
 
 The database is the live copy, edited in the "Administration" tab. config/labels.yml only fills
-an empty table on first start; it also holds the thresholds and hypothesis templates.
+the lists that are empty when the app starts; it also holds the thresholds.
 Labels are read from the database for each analysis, so an edit applies without a restart.
 """
 import re
 import unicodedata
+from pathlib import Path
 
 import yaml
 from sqlalchemy import select
@@ -15,7 +16,11 @@ from .config import settings
 from .db import Label, SessionLocal
 
 INTENT, CATEGORY, SUBCATEGORY = "intent", "category", "subcategory"
-KINDS = (INTENT, CATEGORY, SUBCATEGORY)
+AXES = ("attitude", "behavior")  # marketing axes: kind of their categories, and section of labels.yml
+CHILD = {CATEGORY: SUBCATEGORY, **{axis: f"{axis}_sub" for axis in AXES}}  # category kind -> sub-category kind
+PARENT = {child: parent for parent, child in CHILD.items()}
+KINDS = (INTENT, *CHILD, *PARENT)
+SECTIONS = {INTENT: "intents", CATEGORY: "feedback_categories", **{axis: axis for axis in AXES}}
 
 
 def _file() -> dict:
@@ -40,11 +45,15 @@ def unique_key(session, kind: str, name: str) -> str:
 
 
 def seed_from_yaml() -> int:
-    """Fill the table from config/labels.yml if it is empty. Returns the number of labels added."""
+    """Fill the empty lists from config/labels.yml. Returns the number of labels added.
+
+    Intents and feedback categories count as one list, each marketing axis as another: an axis
+    added by an update is filled without touching the lists already in use."""
     doc = _file()
     with SessionLocal() as s:
-        if s.scalar(select(Label.id).limit(1)):
-            return 0
+        present = set(s.scalars(select(Label.kind).distinct()))
+        groups = [(INTENT, CATEGORY), *((axis,) for axis in AXES)]
+        missing = [kind for group in groups if not present.intersection(group) for kind in group]
 
         def add(kind: str, item: dict, position: int, parent: Label | None = None) -> Label:
             label = Label(kind=kind, key=item["id"], name=item["name"], hypothesis=item["hypothesis"],
@@ -55,20 +64,45 @@ def seed_from_yaml() -> int:
 
         try:
             n = 0
-            for i, item in enumerate(doc["intents"]["labels"]):
-                add(INTENT, item, i)
-                n += 1
-            for i, item in enumerate(doc["feedback_categories"]["labels"]):
-                category = add(CATEGORY, item, i)
-                n += 1
-                for j, sub in enumerate(item.get("subcategories") or []):
-                    add(SUBCATEGORY, sub, j, category)
+            for kind in missing:
+                for i, item in enumerate(doc.get(SECTIONS[kind], {}).get("labels") or []):
+                    label = add(kind, item, i)
                     n += 1
+                    for j, sub in enumerate(item.get("subcategories") or []):
+                        add(CHILD[kind], sub, j, label)
+                        n += 1
             s.commit()
         except IntegrityError:  # web and worker start together: the other one was faster
             s.rollback()
             return 0
     return n
+
+
+def upgrade_descriptions() -> int:
+    """Turn the descriptions of older databases ("une fuite d'eau") into full sentences, once.
+
+    Default ones become the current default. Edited ones are kept, inside the sentence that was
+    previously built around them at each analysis. Returns the number of labels changed."""
+    around = {INTENT: "Le client appelle pour {}.", CATEGORY: "Ce retour concerne {}.",
+              SUBCATEGORY: "Ce retour concerne {}."}
+    doc = _file()
+    current = {INTENT: {x["id"]: x["hypothesis"] for x in doc["intents"]["labels"]},
+               CATEGORY: {x["id"]: x["hypothesis"] for x in doc["feedback_categories"]["labels"]},
+               SUBCATEGORY: {x["id"]: x["hypothesis"] for c in doc["feedback_categories"]["labels"]
+                             for x in c.get("subcategories") or []}}
+    with open(Path(__file__).parent / "former_descriptions.yml", encoding="utf-8") as f:
+        former = yaml.safe_load(f)
+    with SessionLocal() as s:
+        rows = list(s.scalars(select(Label).where(Label.full_sentence.is_(None))))
+        for x in rows:
+            if x.kind in around:
+                if x.hypothesis == former[x.kind].get(x.key) and x.key in current[x.kind]:
+                    x.hypothesis = current[x.kind][x.key]
+                else:
+                    x.hypothesis = around[x.kind].replace("{}", x.hypothesis)
+            x.full_sentence = True
+        s.commit()
+    return len(rows)
 
 
 def all_labels(session) -> list[Label]:
@@ -83,11 +117,10 @@ def load() -> dict:
 
     def items(kind: str, parent_id: int | None = None) -> list[dict]:
         return [{"id": x.key, "name": x.name, "hypothesis": x.hypothesis}
-                | ({"subcategories": items(SUBCATEGORY, x.id)} if kind == CATEGORY else {})
+                | ({"subcategories": items(CHILD[kind], x.id)} if kind in CHILD else {})
                 for x in rows if x.kind == kind and x.parent_id == parent_id]
 
-    return {"intents": {**doc["intents"], "labels": items(INTENT)},
-            "feedback_categories": {**doc["feedback_categories"], "labels": items(CATEGORY)}}
+    return {section: {**doc.get(section, {}), "labels": items(kind)} for kind, section in SECTIONS.items()}
 
 
 class Names:
@@ -98,14 +131,20 @@ class Names:
         rows = all_labels(session)
         by_id = {x.id: x for x in rows}
         self._names = {(x.kind, x.key): x.name for x in rows}
-        self._parents = {x.key: by_id[x.parent_id].key for x in rows if x.kind == SUBCATEGORY}
+        self._parents = {(x.kind, x.key): by_id[x.parent_id].key for x in rows if x.kind in PARENT}
 
     def apply(self, kind: str, items: list[dict] | None) -> list[dict]:
         out = []
         for x in items or []:
             x = {**x, "name": self._names.get((kind, x["id"]), x["name"])}
-            if kind == SUBCATEGORY:
-                x["category_id"] = self._parents.get(x["id"], x["category_id"])
-                x["category_name"] = self._names.get((CATEGORY, x["category_id"]), x["category_name"])
+            if kind in PARENT:
+                x["category_id"] = self._parents.get((kind, x["id"]), x["category_id"])
+                x["category_name"] = self._names.get((PARENT[kind], x["category_id"]), x["category_name"])
             out.append(x)
         return out
+
+    def apply_axes(self, axes: dict | None) -> dict:
+        axes = axes or {}  # recordings analysed before the axes existed
+        return {axis: {"categories": self.apply(axis, axes.get(axis, {}).get("categories")),
+                       "subcategories": self.apply(CHILD[axis], axes.get(axis, {}).get("subcategories"))}
+                for axis in AXES}

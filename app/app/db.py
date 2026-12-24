@@ -75,6 +75,8 @@ class Recording(Base):
     intents: Mapped[list | None] = mapped_column(JSON)  # [{id,name,score}]
     categories: Mapped[list | None] = mapped_column(JSON)  # [{id,name,score}]
     subcategories: Mapped[list | None] = mapped_column(JSON)  # [{id,name,score,category_id,category_name}]
+    # {attitude|behavior: {categories: [{id,name,score,quote}], subcategories: [... + category_id,category_name]}}
+    axes: Mapped[dict | None] = mapped_column(JSON)
     analysis: Mapped[dict | None] = mapped_column(JSON)  # full raw scores
     analysed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -101,17 +103,19 @@ class Term(Base):
 
 
 class Label(Base):
-    """Intent, feedback category or sub-category (see taxonomy.py)."""
+    """Intent, or category / sub-category of the feedback or of a marketing axis (see taxonomy.py)."""
 
     __tablename__ = "labels"
     __table_args__ = (UniqueConstraint("kind", "key"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    kind: Mapped[str] = mapped_column(String(16))  # intent|category|subcategory
+    kind: Mapped[str] = mapped_column(String(16))  # see taxonomy.KINDS
     key: Mapped[str] = mapped_column(String(64))  # stable id stored on recordings, never changes
     parent_id: Mapped[int | None] = mapped_column(ForeignKey("labels.id"), index=True)  # sub-category -> category
     name: Mapped[str] = mapped_column(String(255))
     hypothesis: Mapped[str] = mapped_column(Text)  # what the NLI model tests against the transcript
+    # empty on labels created before descriptions became full sentences (see taxonomy.upgrade_descriptions)
+    full_sentence: Mapped[bool | None] = mapped_column(Boolean, default=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)  # inactive: no longer assigned to recordings
     position: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -125,6 +129,8 @@ def init_db() -> None:
 def _add_missing_columns() -> None:
     """Tiny forward-only migration: add columns introduced after a table was created."""
     insp = inspect(engine)
+    # web and worker start together and may both see the column as missing
+    guard = "IF NOT EXISTS " if engine.dialect.name == "postgresql" else ""
     with engine.begin() as conn:
         for table in Base.metadata.sorted_tables:
             if not insp.has_table(table.name):
@@ -133,4 +139,4 @@ def _add_missing_columns() -> None:
             for col in table.columns:
                 if col.name not in have:
                     ddl = col.type.compile(dialect=engine.dialect)
-                    conn.execute(text(f'ALTER TABLE {table.name} ADD COLUMN "{col.name}" {ddl}'))
+                    conn.execute(text(f'ALTER TABLE {table.name} ADD COLUMN {guard}"{col.name}" {ddl}'))

@@ -1,7 +1,15 @@
-// "Administration" tab: intents, categories and sub-categories.
+// "Administration" tab: intents, categories and marketing axes, with their sub-categories.
 (() => {
   let labels = [];
   const URL = "/api/admin/labels";
+  const SENTENCE = "La description d'une catégorie ne sert ici que si elle n'a pas de sous-catégorie.";
+  // Lists with two levels. kind / child: kinds of their categories and sub-categories
+  const TREES = [
+    { kind: "category", child: "subcategory", title: "Catégories", note: "Ce dont parle le client." },
+    { kind: "attitude", child: "attitude_sub", title: "Attitude", note: "Ce que le client pense de la marque et des produits, seuls ou face à la concurrence. " + SENTENCE },
+    { kind: "behavior", child: "behavior_sub", title: "Comportement", note: "Ce que le client achète, n'achète plus ou compte acheter, et pourquoi. " + SENTENCE },
+  ];
+  const treeOf = (kind) => TREES.find((t) => t.kind === kind || t.child === kind);
   const byKind = (kind) => labels.filter((x) => x.kind === kind);
   const find = (id) => labels.find((x) => x.id === +id);
 
@@ -22,26 +30,45 @@
     return null;
   }
 
-  const categoryOptions = (selected) => byKind("category")
+  $("#admTrees").innerHTML = TREES.map((t) => `
+    <h3 id="adm-${t.kind}">${t.title} <small class="sub" data-count="${t.kind}"></small></h3>
+    <p class="sub adm-note">${t.note}</p>
+    <form id="admNew-${t.kind}" data-kind="${t.kind}" class="row adm-new">
+      <select name="parent_id" aria-label="Type d'élément à ajouter"></select>
+      <input name="name" placeholder="Nom" aria-label="Nom" maxlength="255" required>
+      <input name="hypothesis" placeholder="Description pour l'analyse (facultatif)" aria-label="Description pour l'analyse" maxlength="500">
+      <button>Ajouter</button>
+    </form>
+    <table class="adm">
+      <thead><tr><th>Nom</th><th>Description pour l'analyse</th><th>Rattachée à</th><th>Appels</th><th>Active</th><th></th></tr></thead>
+      <tbody id="admRows-${t.kind}"></tbody>
+    </table>`).join("");
+  $("#admNav").innerHTML = [...TREES, { kind: "intent", title: "Intentions" }].map((t) =>
+    `<button type="button" class="secondary" data-go="adm-${t.kind}">${t.title}</button>`).join("");
+  $("#admNav").onclick = (e) => { if (e.target.dataset.go) $(`#${e.target.dataset.go}`).scrollIntoView({ block: "start" }); };
+
+  const categoryOptions = (kind, selected) => byKind(kind)
     .map((c) => `<option value="${c.id}" ${c.id === selected ? "selected" : ""}>${esc(c.name)}</option>`).join("");
 
   const row = (x) => `
-    <tr data-id="${x.id}" class="lab ${x.kind} ${x.active ? "" : "off"}">
+    <tr data-id="${x.id}" class="${x.parent_id ? "child" : "parent"} ${x.active ? "" : "off"}">
       <td><input type="text" data-f="name" value="${esc(x.name)}" maxlength="255" aria-label="Nom"></td>
       <td><input type="text" data-f="hypothesis" value="${esc(x.hypothesis)}" maxlength="500" aria-label="Description pour l'analyse de ${esc(x.name)}"></td>
-      ${x.kind === "intent" ? "" : `<td>${x.kind === "subcategory" ? `<select data-f="parent_id" aria-label="Catégorie de ${esc(x.name)}">${categoryOptions(x.parent_id)}</select>` : ""}</td>`}
+      ${x.kind === "intent" ? "" : `<td>${x.parent_id ? `<select data-f="parent_id" aria-label="Catégorie de ${esc(x.name)}">${categoryOptions(treeOf(x.kind).kind, x.parent_id)}</select>` : ""}</td>`}
       <td class="num">${x.recordings}</td>
       <td><input type="checkbox" data-f="active" ${x.active ? "checked" : ""} aria-label="Activer ${esc(x.name)}"></td>
-      <td class="acts">${x.kind === "category" ? `<button class="secondary" data-add>+ Sous-catégorie</button> ` : ""}<button class="secondary" data-del aria-label="Supprimer ${esc(x.name)}">✕</button></td>
+      <td class="acts">${treeOf(x.kind)?.kind === x.kind ? `<button class="secondary" data-add>+ Sous-catégorie</button> ` : ""}<button class="secondary" data-del aria-label="Supprimer ${esc(x.name)}">✕</button></td>
     </tr>`;
 
   function render() {
     $("#admIntents").innerHTML = byKind("intent").map(row).join("") || `<tr><td colspan="5" class="sub">Aucune intention.</td></tr>`;
-    $("#admCats").innerHTML = byKind("category").map((c) =>
-      row(c) + byKind("subcategory").filter((x) => x.parent_id === c.id).map(row).join("")).join("")
-      || `<tr><td colspan="6" class="sub">Aucune catégorie.</td></tr>`;
+    for (const { kind, child } of TREES) {
+      $(`#admRows-${kind}`).innerHTML = byKind(kind).map((c) =>
+        row(c) + byKind(child).filter((x) => x.parent_id === c.id).map(row).join("")).join("")
+        || `<tr><td colspan="6" class="sub">Aucune catégorie.</td></tr>`;
+      $(`[data-count="${kind}"]`).textContent = `(${byKind(kind).length} catégories, ${byKind(child).length} sous-catégories)`;
+    }
     $("#admIntentCount").textContent = `(${byKind("intent").length})`;
-    $("#admCatCount").textContent = `(${byKind("category").length} catégories, ${byKind("subcategory").length} sous-catégories)`;
   }
 
   async function load() {
@@ -72,7 +99,7 @@
     else { // update in place, to keep the keyboard focus while going from field to field
       tr.classList.toggle("off", !x.active);
       if (f !== "active") e.target.value = x[f];
-      if (f === "name" && x.kind === "category") document.querySelectorAll(`#admCats option[value="${x.id}"]`).forEach((o) => (o.textContent = x.name));
+      if (f === "name" && !x.parent_id) document.querySelectorAll(`#admTrees option[value="${x.id}"]`).forEach((o) => (o.textContent = x.name));
     }
     changed(`« ${x.name} » enregistré.`);
   }
@@ -82,7 +109,7 @@
     if (!tr) return;
     const x = find(tr.dataset.id), b = e.target;
     if (b.matches("[data-add]")) {
-      const f = $("#admNewCat");
+      const f = $(`#admNew-${x.kind}`);
       f.parent_id.value = x.id;
       f.scrollIntoView({ block: "center" });
       f.name.focus();
@@ -102,16 +129,18 @@
   }
 
   function fillParents() {
-    const s = $("#admNewCat").parent_id, before = s.value;
-    s.innerHTML = `<option value="">Nouvelle catégorie</option>` +
-      byKind("category").map((c) => `<option value="${c.id}">Sous-catégorie de : ${esc(c.name)}</option>`).join("");
-    s.value = find(before) ? before : "";
+    for (const { kind } of TREES) {
+      const s = $(`#admNew-${kind}`).parent_id, before = s.value;
+      s.innerHTML = `<option value="">Nouvelle catégorie</option>` +
+        byKind(kind).map((c) => `<option value="${c.id}">Sous-catégorie de : ${esc(c.name)}</option>`).join("");
+      s.value = find(before) ? before : "";
+    }
   }
 
   async function onAdd(e) {
     e.preventDefault();
     const f = new FormData(e.target), parent = +f.get("parent_id") || null;
-    const kind = e.target.id === "admNewIntent" ? "intent" : parent ? "subcategory" : "category";
+    const kind = !e.target.dataset.kind ? "intent" : parent ? treeOf(e.target.dataset.kind).child : e.target.dataset.kind;
     const saved = await send("POST", URL, { kind, parent_id: parent, name: f.get("name"), hypothesis: f.get("hypothesis") });
     if (!saved) return;
     e.target.reset();
@@ -122,11 +151,11 @@
     changed(`« ${saved.name} » ajouté.`);
   }
 
-  ["#admIntents", "#admCats"].forEach((s) => {
+  ["#admIntents", "#admTrees"].forEach((s) => {
     $(s).addEventListener("change", onChange);
     $(s).addEventListener("click", onClick);
   });
-  ["#admNewIntent", "#admNewCat"].forEach((s) => $(s).addEventListener("submit", onAdd));
+  document.querySelectorAll(".adm-new").forEach((f) => f.addEventListener("submit", onAdd));
   $("#admReanalyse").onclick = async () => {
     const r = await send("POST", "/api/reanalyse");
     if (!r) return;

@@ -9,7 +9,7 @@
 <body>
 <header>
   <h1>Retours clients audio</h1>
-  <span class="sub">Transcription locale du français, intentions, appréciation et catégories</span>
+  <span class="sub">Transcription locale du français, intentions, appréciation, catégories, attitude et comportement d'achat</span>
   <button class="help-btn" id="helpBtn" type="button" aria-label="Aide" title="Aide">?</button>
   <form class="logout" method="post" action="/logout"><button class="secondary">Se déconnecter</button></form>
 </header>
@@ -43,28 +43,19 @@
   </nav>
 
   <section class="card" id="admin" hidden>
-    <h2>Administration des catégories et des intentions</h2>
+    <h2>Administration des catégories, des axes marketing et des intentions</h2>
     <p class="sub">Les modifications sont enregistrées aussitôt et servent aux prochaines analyses.
-      La « description » est la phrase que le modèle compare à la transcription : décrivez le sujet en quelques mots, par exemple « une fuite d'eau ».
+      La « description » est ce que le modèle cherche dans la transcription : écrivez une phrase complète et précise, par exemple « Il y a une fuite d'eau. »
       Un élément décoché n'est plus attribué aux appels, mais reste disponible ici.</p>
+    <nav class="adm-nav" id="admNav" aria-label="Listes"></nav>
     <div class="adm-status">
       <span id="admMsg" role="status"></span>
       <span id="admApply" hidden>Les appels déjà analysés gardent leur classement. <button id="admReanalyse">Ré-analyser tous les appels</button></span>
     </div>
 
-    <h3>Catégories et sous-catégories <small class="sub" id="admCatCount"></small></h3>
-    <form id="admNewCat" class="row adm-new">
-      <select name="parent_id" aria-label="Type d'élément à ajouter"><option value="">Nouvelle catégorie</option></select>
-      <input name="name" placeholder="Nom" aria-label="Nom" maxlength="255" required>
-      <input name="hypothesis" placeholder="Description pour l'analyse (facultatif)" aria-label="Description pour l'analyse" maxlength="500">
-      <button>Ajouter</button>
-    </form>
-    <table class="adm">
-      <thead><tr><th>Nom</th><th>Description pour l'analyse</th><th>Rattachée à</th><th>Appels</th><th>Active</th><th></th></tr></thead>
-      <tbody id="admCats"></tbody>
-    </table>
+    <div id="admTrees"></div>
 
-    <h3>Intentions <small class="sub" id="admIntentCount"></small></h3>
+    <h3 id="adm-intent">Intentions <small class="sub" id="admIntentCount"></small></h3>
     <form id="admNewIntent" class="row adm-new">
       <input name="name" placeholder="Nom de l'intention" aria-label="Nom de l'intention" maxlength="255" required>
       <input name="hypothesis" placeholder="Description pour l'analyse (facultatif)" aria-label="Description pour l'analyse" maxlength="500">
@@ -125,11 +116,13 @@
       <select id="fIntent"><option value="">Toutes intentions</option></select>
       <select id="fCategory"><option value="">Toutes catégories</option></select>
       <select id="fSubcategory"><option value="">Toutes sous-catégories</option></select>
+      <select id="fAttitude"><option value="">Toutes attitudes</option></select>
+      <select id="fBehavior"><option value="">Tous comportements</option></select>
       <a class="btn secondary" href="/api/export.csv">Export CSV</a>
-      <button class="secondary" id="reanalyse" title="Relance l'analyse après modification des intentions ou des catégories">Ré-analyser tout</button>
+      <button class="secondary" id="reanalyse" title="Relance l'analyse après modification des intentions, des catégories ou des axes marketing">Ré-analyser tout</button>
     </div>
     <table>
-      <thead><tr><th>#</th><th>Fichier</th><th>Statut</th><th>Durée</th><th>Appréciation</th><th>Intentions</th><th>Catégories</th><th>Extrait</th></tr></thead>
+      <thead><tr><th>#</th><th>Fichier</th><th>Statut</th><th>Durée</th><th>Appréciation</th><th>Intentions</th><th>Catégories</th><th>Attitude</th><th>Comportement</th><th>Extrait</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </section>
