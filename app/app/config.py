@@ -1,8 +1,5 @@
 import os
-from functools import lru_cache
 from pathlib import Path
-
-import yaml
 
 
 class Settings:
@@ -57,9 +54,3 @@ class Settings:
 settings = Settings()
 
 AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".ogg", ".oga", ".opus", ".flac", ".aac", ".wma", ".webm", ".mp4", ".amr", ".3gp"}
-
-
-@lru_cache
-def load_labels() -> dict:
-    with open(settings.labels_file, encoding="utf-8") as f:
-        return yaml.safe_load(f)

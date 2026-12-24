@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
     create_engine,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
@@ -73,6 +74,7 @@ class Recording(Base):
     appreciation: Mapped[float | None] = mapped_column(Float)  # 1..5 expected stars
     intents: Mapped[list | None] = mapped_column(JSON)  # [{id,name,score}]
     categories: Mapped[list | None] = mapped_column(JSON)  # [{id,name,score}]
+    subcategories: Mapped[list | None] = mapped_column(JSON)  # [{id,name,score,category_id,category_name}]
     analysis: Mapped[dict | None] = mapped_column(JSON)  # full raw scores
     analysed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -95,6 +97,23 @@ class Term(Base):
     correct: Mapped[bool] = mapped_column(Boolean, default=True)  # normalise spelling / fuzzy-match
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     source: Mapped[str | None] = mapped_column(String(512))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Label(Base):
+    """Intent, feedback category or sub-category (see taxonomy.py)."""
+
+    __tablename__ = "labels"
+    __table_args__ = (UniqueConstraint("kind", "key"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16))  # intent|category|subcategory
+    key: Mapped[str] = mapped_column(String(64))  # stable id stored on recordings, never changes
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("labels.id"), index=True)  # sub-category -> category
+    name: Mapped[str] = mapped_column(String(255))
+    hypothesis: Mapped[str] = mapped_column(Text)  # what the NLI model tests against the transcript
+    active: Mapped[bool] = mapped_column(Boolean, default=True)  # inactive: no longer assigned to recordings
+    position: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

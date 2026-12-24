@@ -1,10 +1,14 @@
-# Labels used by the analysis step. Edit freely, then click "Re-analyse all" in the UI
-# (no retraining needed: classification is zero-shot).
+# Starting list of intents, feedback categories and sub-categories. It is copied to the database
+# the first time the app starts; from then on, manage the lists in the "Administration" tab:
+# later edits to the labels in this file are ignored.
+# threshold and hypothesis_template are always read from this file (sub-categories use the ones
+# of feedback_categories).
 #
 # Each label has:
-#   id          stable key stored in the database
-#   name        what the UI shows
-#   hypothesis  French sentence the NLI model tests against the transcript
+#   id             stable key stored in the database
+#   name           what the UI shows
+#   hypothesis     French phrase the NLI model tests against the transcript
+#   subcategories  (categories only, optional) same fields
 
 intents:
   hypothesis_template: "Le client appelle pour {}."
@@ -45,30 +49,118 @@ feedback_categories:
     - id: qualite_produit
       name: Qualité / fiabilité produit
       hypothesis: la qualité ou la fiabilité du produit
+      subcategories:
+        - id: panne_recurrente
+          name: Panne récurrente
+          hypothesis: une panne qui revient plusieurs fois
+        - id: fuite
+          name: Fuite d'eau
+          hypothesis: une fuite d'eau
+        - id: piece_defectueuse
+          name: Pièce défectueuse
+          hypothesis: une pièce ou un composant défectueux
+        - id: duree_de_vie
+          name: Durée de vie
+          hypothesis: un appareil qui n'a pas duré assez longtemps
     - id: confort_chauffe
       name: Confort / eau chaude / chauffage
       hypothesis: le confort, la température, l'eau chaude ou le chauffage
+      subcategories:
+        - id: manque_eau_chaude
+          name: Pas assez d'eau chaude
+          hypothesis: un manque d'eau chaude
+        - id: chauffage_insuffisant
+          name: Chauffage insuffisant
+          hypothesis: un chauffage qui ne chauffe pas assez
+        - id: temperature_instable
+          name: Température mal réglée / instable
+          hypothesis: une température instable ou difficile à régler
     - id: consommation
       name: Consommation énergétique
       hypothesis: la consommation d'énergie ou d'électricité
+      subcategories:
+        - id: conso_elevee
+          name: Consommation trop élevée
+          hypothesis: une consommation d'électricité trop élevée
+        - id: economies
+          name: Économies constatées
+          hypothesis: des économies d'énergie
     - id: bruit
       name: Bruit
       hypothesis: le bruit de l'appareil
+      subcategories:
+        - id: claquements
+          name: Claquements / craquements
+          hypothesis: des claquements ou des craquements
+        - id: ventilation
+          name: Ventilation / compresseur
+          hypothesis: le bruit du ventilateur ou du compresseur
     - id: pilotage
       name: Application / pilotage connecté
       hypothesis: l'application mobile, le thermostat ou le pilotage connecté
+      subcategories:
+        - id: connexion
+          name: Connexion / appairage
+          hypothesis: un problème de connexion ou d'appairage
+        - id: application
+          name: Utilisation de l'application
+          hypothesis: l'utilisation de l'application mobile
+        - id: programmation
+          name: Programmation / thermostat
+          hypothesis: la programmation ou le réglage du thermostat
     - id: sav_delai
       name: SAV / délais d'intervention
       hypothesis: le service après-vente ou les délais d'intervention
+      subcategories:
+        - id: delai_trop_long
+          name: Délai trop long
+          hypothesis: un délai d'intervention trop long
+        - id: rdv_non_honore
+          name: Rendez-vous non honoré
+          hypothesis: un technicien qui n'est pas venu au rendez-vous
+        - id: probleme_non_resolu
+          name: Problème non résolu
+          hypothesis: un problème toujours présent après l'intervention
     - id: accueil
       name: Accueil / service client
       hypothesis: l'accueil téléphonique ou le service client
+      subcategories:
+        - id: attente
+          name: Attente / joignabilité
+          hypothesis: le temps d'attente ou la difficulté à joindre le service
+        - id: amabilite
+          name: Amabilité / écoute
+          hypothesis: l'amabilité ou l'écoute du conseiller
+        - id: suivi_dossier
+          name: Suivi du dossier
+          hypothesis: le suivi du dossier
     - id: installateur
       name: Installateur
       hypothesis: le travail de l'installateur
+      subcategories:
+        - id: malfacon
+          name: Qualité de la pose
+          hypothesis: la qualité de la pose de l'appareil
+        - id: installateur_indisponible
+          name: Disponibilité
+          hypothesis: un installateur indisponible ou difficile à trouver
     - id: documentation
       name: Notice / documentation
       hypothesis: la notice ou la documentation
+      subcategories:
+        - id: notice_peu_claire
+          name: Notice peu claire
+          hypothesis: une notice difficile à comprendre
+        - id: notice_manquante
+          name: Notice manquante
+          hypothesis: une notice manquante ou introuvable
     - id: prix
       name: Prix
       hypothesis: le prix ou le rapport qualité-prix
+      subcategories:
+        - id: prix_produit
+          name: Prix du produit
+          hypothesis: le prix d'achat du produit
+        - id: cout_reparation
+          name: Coût de la réparation
+          hypothesis: le coût de la réparation ou des pièces

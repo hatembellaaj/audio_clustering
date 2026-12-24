@@ -6,6 +6,7 @@ from redis import Redis
 from rq import SimpleWorker
 from sqlalchemy.exc import OperationalError
 
+from . import taxonomy
 from .config import settings
 from .db import init_db
 
@@ -19,6 +20,7 @@ def main() -> None:
             break
         except OperationalError:
             time.sleep(2)
+    taxonomy.seed_from_yaml()
     conn = Redis.from_url(settings.redis_url)
     SimpleWorker(["audio"], connection=conn).work(with_scheduler=False)
 

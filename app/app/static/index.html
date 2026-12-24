@@ -39,7 +39,42 @@
   <nav class="tabs">
     <button class="tab active" data-tab="recs">Enregistrements</button>
     <button class="tab" data-tab="dict">Dictionnaire métier</button>
+    <button class="tab" data-tab="admin">Administration</button>
   </nav>
+
+  <section class="card" id="admin" hidden>
+    <h2>Administration des catégories et des intentions</h2>
+    <p class="sub">Les modifications sont enregistrées aussitôt et servent aux prochaines analyses.
+      La « description » est la phrase que le modèle compare à la transcription : décrivez le sujet en quelques mots, par exemple « une fuite d'eau ».
+      Un élément décoché n'est plus attribué aux appels, mais reste disponible ici.</p>
+    <div class="adm-status">
+      <span id="admMsg" role="status"></span>
+      <span id="admApply" hidden>Les appels déjà analysés gardent leur classement. <button id="admReanalyse">Ré-analyser tous les appels</button></span>
+    </div>
+
+    <h3>Catégories et sous-catégories <small class="sub" id="admCatCount"></small></h3>
+    <form id="admNewCat" class="row adm-new">
+      <select name="parent_id" aria-label="Type d'élément à ajouter"><option value="">Nouvelle catégorie</option></select>
+      <input name="name" placeholder="Nom" aria-label="Nom" maxlength="255" required>
+      <input name="hypothesis" placeholder="Description pour l'analyse (facultatif)" aria-label="Description pour l'analyse" maxlength="500">
+      <button>Ajouter</button>
+    </form>
+    <table class="adm">
+      <thead><tr><th>Nom</th><th>Description pour l'analyse</th><th>Rattachée à</th><th>Appels</th><th>Active</th><th></th></tr></thead>
+      <tbody id="admCats"></tbody>
+    </table>
+
+    <h3>Intentions <small class="sub" id="admIntentCount"></small></h3>
+    <form id="admNewIntent" class="row adm-new">
+      <input name="name" placeholder="Nom de l'intention" aria-label="Nom de l'intention" maxlength="255" required>
+      <input name="hypothesis" placeholder="Description pour l'analyse (facultatif)" aria-label="Description pour l'analyse" maxlength="500">
+      <button>Ajouter</button>
+    </form>
+    <table class="adm">
+      <thead><tr><th>Nom</th><th>Description pour l'analyse</th><th>Appels</th><th>Active</th><th></th></tr></thead>
+      <tbody id="admIntents"></tbody>
+    </table>
+  </section>
 
   <section class="card" id="dict" hidden>
     <div class="toolbar">
@@ -89,8 +124,9 @@
         <option value="positif">Positif</option><option value="neutre">Neutre</option><option value="negatif">Négatif</option></select>
       <select id="fIntent"><option value="">Toutes intentions</option></select>
       <select id="fCategory"><option value="">Toutes catégories</option></select>
+      <select id="fSubcategory"><option value="">Toutes sous-catégories</option></select>
       <a class="btn secondary" href="/api/export.csv">Export CSV</a>
-      <button class="secondary" id="reanalyse" title="Relance l'analyse après modification de config/labels.yml">Ré-analyser tout</button>
+      <button class="secondary" id="reanalyse" title="Relance l'analyse après modification des intentions ou des catégories">Ré-analyser tout</button>
     </div>
     <table>
       <thead><tr><th>#</th><th>Fichier</th><th>Statut</th><th>Durée</th><th>Appréciation</th><th>Intentions</th><th>Catégories</th><th>Extrait</th></tr></thead>
@@ -101,6 +137,7 @@
 
 <dialog id="detail"></dialog>
 <script src="/app.js"></script>
+<script src="/admin.js"></script>
 <script src="/help.js"></script>
 </body>
 </html>

@@ -1,15 +1,16 @@
 """Local text analysis of French transcripts.
 
 * Appreciation / sentiment: a French sentiment model (1-5 stars), averaged over chunks.
-* Intents and feedback categories: zero-shot NLI against the labels in config/labels.yml,
-  so categories can be changed without retraining. Swap in a fine-tuned classifier later
+* Intents, feedback categories and sub-categories: zero-shot NLI against the labels managed in
+  the "Administration" tab (see taxonomy.py), so they can be changed without retraining. Swap in a fine-tuned classifier later
   once Thermor transcripts have been labelled.
 """
 import logging
 import re
 from functools import lru_cache
 
-from .config import load_labels, settings
+from . import taxonomy
+from .config import settings
 
 log = logging.getLogger(__name__)
 
@@ -72,29 +73,38 @@ def sentiment(chunks: list[str]) -> dict:
 def zero_shot(chunks: list[str], cfg: dict) -> list[dict]:
     """Multi-label scores; each label keeps its best score over all chunks."""
     labels = cfg["labels"]
-    hyps = [l["hypothesis"] for l in labels]
-    best = {l["id"]: 0.0 for l in labels}
+    if not labels:
+        return []
+    best = {l["hypothesis"]: 0.0 for l in labels}
     for chunk in chunks:
         out = _zero_shot_pipe()(
             chunk,
-            candidate_labels=hyps,
+            candidate_labels=list(best),
             hypothesis_template=cfg.get("hypothesis_template", "{}"),
             multi_label=True,
         )
         for hyp, score in zip(out["labels"], out["scores"]):
-            lid = labels[hyps.index(hyp)]["id"]
-            best[lid] = max(best[lid], float(score))
+            best[hyp] = max(best[hyp], float(score))
     return sorted(
-        ({"id": l["id"], "name": l["name"], "score": round(best[l["id"]], 3)} for l in labels),
+        ({"id": l["id"], "name": l["name"], "score": round(best[l["hypothesis"]], 3)} for l in labels),
         key=lambda x: -x["score"],
     )
 
 
+def subcategories(chunks: list[str], kept: list[dict], cfg: dict) -> list[dict]:
+    """Scores the sub-categories of the categories kept for this recording, and only those."""
+    kept_ids = {c["id"] for c in kept}
+    subs = [{**sub, "category_id": c["id"], "category_name": c["name"]}
+            for c in cfg["labels"] if c["id"] in kept_ids for sub in c["subcategories"]]
+    parents = {x["id"]: {"category_id": x["category_id"], "category_name": x["category_name"]} for x in subs}
+    return [{**x, **parents[x["id"]]} for x in zero_shot(chunks, {**cfg, "labels": subs})]
+
+
 def analyse(text: str) -> dict:
-    labels = load_labels()
+    labels = taxonomy.load()
     if not text or not text.strip():
-        return {"sentiment": None, "appreciation": None, "intents": [], "categories": [],
-                "raw": {"intents": [], "categories": []}}
+        return {"sentiment": None, "appreciation": None, "intents": [], "categories": [], "subcategories": [],
+                "raw": {"intents": [], "categories": [], "subcategories": []}}
 
     if settings.pipeline_mode == "fake":
         return _fake(labels)
@@ -103,26 +113,37 @@ def analyse(text: str) -> dict:
     s = sentiment(chunks)
     intents_all = zero_shot(chunks, labels["intents"])
     cats_all = zero_shot(chunks, labels["feedback_categories"])
+    cats = _keep(cats_all, labels["feedback_categories"])
+    subs_all = subcategories(chunks, cats, labels["feedback_categories"])
     return {
         **s,
         "intents": _keep(intents_all, labels["intents"]),
-        "categories": _keep(cats_all, labels["feedback_categories"]),
-        "raw": {"intents": intents_all, "categories": cats_all,
+        "categories": cats,
+        # a category may have no matching sub-category, so nothing is reported below the threshold
+        "subcategories": _above(subs_all, labels["feedback_categories"]),
+        "raw": {"intents": intents_all, "categories": cats_all, "subcategories": subs_all,
                 "models": {"sentiment": settings.sentiment_model,
                            "zero_shot": settings.zero_shot_model}},
     }
 
 
-def _keep(scored: list[dict], cfg: dict) -> list[dict]:
+def _above(scored: list[dict], cfg: dict) -> list[dict]:
     th = float(cfg.get("threshold", 0.5))
-    kept = [x for x in scored if x["score"] >= th]
-    return kept or scored[:1]  # always report the top label
+    return [x for x in scored if x["score"] >= th]
+
+
+def _keep(scored: list[dict], cfg: dict) -> list[dict]:
+    return _above(scored, cfg) or scored[:1]  # always report the top label
 
 
 def _fake(labels: dict) -> dict:
-    i, c = labels["intents"]["labels"], labels["feedback_categories"]["labels"]
-    intents = [{"id": i[0]["id"], "name": i[0]["name"], "score": 0.91},
-               {"id": i[1]["id"], "name": i[1]["name"], "score": 0.77}]
-    cats = [{"id": c[5]["id"], "name": c[5]["name"], "score": 0.88}]
-    return {"sentiment": "negatif", "appreciation": 1.8, "intents": intents,
-            "categories": cats, "raw": {"intents": intents, "categories": cats}}
+    """First two intents, and the SAV category (or the first one) with its first sub-category."""
+    intents = [{"id": x["id"], "name": x["name"], "score": score}
+               for x, score in zip(labels["intents"]["labels"], (0.91, 0.77))]
+    all_cats = labels["feedback_categories"]["labels"]
+    chosen = [c for c in all_cats if c["id"] == "sav_delai"] or all_cats[:1]
+    cats = [{"id": c["id"], "name": c["name"], "score": 0.88} for c in chosen]
+    subs = [{"id": x["id"], "name": x["name"], "score": 0.82, "category_id": c["id"], "category_name": c["name"]}
+            for c in chosen for x in c["subcategories"][:1]]
+    found = {"intents": intents, "categories": cats, "subcategories": subs}
+    return {"sentiment": "negatif", "appreciation": 1.8, **found, "raw": found}
