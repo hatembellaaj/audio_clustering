@@ -1,175 +1,172 @@
 # Starting lists of intents, feedback categories and marketing axes (attitude, behavior), with their
 # sub-categories. A list is copied to the database when the app starts and finds it empty; from then
 # on, manage it in the "Administration" tab: later edits to its labels in this file are ignored.
-# threshold and hypothesis_template are always read from this file (sub-categories use the ones
-# of their list).
+# The thresholds are always read from this file: a label is kept when its score reaches the one of its
+# list (several labels, or none, can be kept for a recording).
 #
 # Each label has:
 #   id             stable key stored in the database
 #   name           what the UI shows
-#   hypothesis     French phrase the NLI model tests against the transcript
-#                  (attitude and behavior: a full, precise sentence; the one of a category is only used
-#                  when it has no sub-categories)
-#   subcategories  (optional, not for intents) same fields
+#   hypothesis     French sentence the NLI model tests against each passage of the transcript. A full,
+#                  precise sentence works much better than a broad subject.
+#   subcategories  (optional, not for intents) same fields. In attitude and behavior, the sentence of a
+#                  category is only used when it has no sub-categories.
 
 intents:
-  hypothesis_template: "Le client appelle pour {}."
-  threshold: 0.5        # a label is kept when its score >= threshold (multi-label)
+  threshold: 0.7
   labels:
     - id: panne
       name: Signaler une panne
-      hypothesis: signaler une panne ou un appareil qui ne fonctionne pas
+      hypothesis: L'appareil ne fonctionne pas.
     - id: intervention
       name: Demander une intervention / SAV
-      hypothesis: demander l'intervention d'un technicien ou du service après-vente
+      hypothesis: Le client demande la visite d'un technicien.
     - id: garantie
       name: Garantie / pièce de rechange
-      hypothesis: une question de garantie ou une pièce de rechange
+      hypothesis: Le client parle de la garantie de son appareil.
     - id: information
       name: Demande d'information
-      hypothesis: obtenir des informations sur un produit ou son fonctionnement
+      hypothesis: Le client demande quel modèle choisir.
     - id: installation
       name: Installation / mise en service
-      hypothesis: une question sur l'installation ou la mise en service d'un appareil
+      hypothesis: Le client demande comment installer son appareil.
     - id: commande
       name: Commande / livraison
-      hypothesis: suivre une commande ou une livraison
+      hypothesis: Le client parle de la livraison de sa commande.
     - id: reclamation
       name: Réclamation
-      hypothesis: se plaindre ou faire une réclamation
+      hypothesis: Le client exprime son mécontentement.
     - id: remerciement
       name: Remerciement / satisfaction
-      hypothesis: remercier ou exprimer sa satisfaction
+      hypothesis: Le client appelle pour dire merci.
     - id: facturation
       name: Facturation / prix
-      hypothesis: une question de facture, de prix ou de remboursement
+      hypothesis: Le client conteste une facture ou demande un remboursement.
 
 feedback_categories:
-  hypothesis_template: "Ce retour concerne {}."
-  threshold: 0.5
+  threshold: 0.7
   labels:
     - id: qualite_produit
       name: Qualité / fiabilité produit
-      hypothesis: la qualité ou la fiabilité du produit
+      hypothesis: L'appareil est défectueux.
       subcategories:
         - id: panne_recurrente
           name: Panne récurrente
-          hypothesis: une panne qui revient plusieurs fois
+          hypothesis: L'appareil est déjà tombé en panne plusieurs fois.
         - id: fuite
           name: Fuite d'eau
-          hypothesis: une fuite d'eau
+          hypothesis: Il y a une fuite d'eau.
         - id: piece_defectueuse
           name: Pièce défectueuse
-          hypothesis: une pièce ou un composant défectueux
+          hypothesis: La carte électronique ou le thermostat est défectueux.
         - id: duree_de_vie
           name: Durée de vie
-          hypothesis: un appareil qui n'a pas duré assez longtemps
+          hypothesis: L'appareil n'a pas duré assez longtemps.
     - id: confort_chauffe
       name: Confort / eau chaude / chauffage
-      hypothesis: le confort, la température, l'eau chaude ou le chauffage
+      hypothesis: Le client a froid ou manque d'eau chaude.
       subcategories:
         - id: manque_eau_chaude
           name: Pas assez d'eau chaude
-          hypothesis: un manque d'eau chaude
+          hypothesis: Le client n'a plus d'eau chaude.
         - id: chauffage_insuffisant
           name: Chauffage insuffisant
-          hypothesis: un chauffage qui ne chauffe pas assez
+          hypothesis: Le radiateur ne chauffe pas assez.
         - id: temperature_instable
           name: Température mal réglée / instable
-          hypothesis: une température instable ou difficile à régler
+          hypothesis: La température change tout le temps.
     - id: consommation
       name: Consommation énergétique
-      hypothesis: la consommation d'énergie ou d'électricité
+      hypothesis: Le client parle du montant de sa facture d'électricité.
       subcategories:
         - id: conso_elevee
           name: Consommation trop élevée
-          hypothesis: une consommation d'électricité trop élevée
+          hypothesis: L'appareil consomme trop d'électricité.
         - id: economies
           name: Économies constatées
-          hypothesis: des économies d'énergie
+          hypothesis: Le client a fait des économies d'électricité.
     - id: bruit
       name: Bruit
-      hypothesis: le bruit de l'appareil
+      hypothesis: L'appareil fait du bruit.
       subcategories:
         - id: claquements
           name: Claquements / craquements
-          hypothesis: des claquements ou des craquements
+          hypothesis: Le radiateur fait des claquements.
         - id: ventilation
           name: Ventilation / compresseur
-          hypothesis: le bruit du ventilateur ou du compresseur
+          hypothesis: Le compresseur ou le ventilateur est bruyant.
     - id: pilotage
       name: Application / pilotage connecté
-      hypothesis: l'application mobile, le thermostat ou le pilotage connecté
+      hypothesis: Le client parle de l'application mobile ou du thermostat.
       subcategories:
         - id: connexion
           name: Connexion / appairage
-          hypothesis: un problème de connexion ou d'appairage
+          hypothesis: L'appareil ne se connecte pas à l'application.
         - id: application
           name: Utilisation de l'application
-          hypothesis: l'utilisation de l'application mobile
+          hypothesis: L'application mobile fonctionne mal.
         - id: programmation
           name: Programmation / thermostat
-          hypothesis: la programmation ou le réglage du thermostat
+          hypothesis: Le client veut programmer les horaires de chauffage.
     - id: sav_delai
       name: SAV / délais d'intervention
-      hypothesis: le service après-vente ou les délais d'intervention
+      hypothesis: Le client attend toujours le technicien.
       subcategories:
         - id: delai_trop_long
           name: Délai trop long
-          hypothesis: un délai d'intervention trop long
+          hypothesis: Le client attend le technicien depuis trop longtemps.
         - id: rdv_non_honore
           name: Rendez-vous non honoré
-          hypothesis: un technicien qui n'est pas venu au rendez-vous
+          hypothesis: Le technicien n'est pas venu au rendez-vous.
         - id: probleme_non_resolu
           name: Problème non résolu
-          hypothesis: un problème toujours présent après l'intervention
+          hypothesis: Le problème est toujours là après le passage du technicien.
     - id: accueil
       name: Accueil / service client
-      hypothesis: l'accueil téléphonique ou le service client
+      hypothesis: Le client parle de l'accueil téléphonique.
       subcategories:
         - id: attente
           name: Attente / joignabilité
-          hypothesis: le temps d'attente ou la difficulté à joindre le service
+          hypothesis: Le client a attendu longtemps au téléphone.
         - id: amabilite
           name: Amabilité / écoute
-          hypothesis: l'amabilité ou l'écoute du conseiller
+          hypothesis: Le conseiller a été aimable.
         - id: suivi_dossier
           name: Suivi du dossier
-          hypothesis: le suivi du dossier
+          hypothesis: Le client n'a aucune nouvelle de son dossier.
     - id: installateur
       name: Installateur
-      hypothesis: le travail de l'installateur
+      hypothesis: L'installateur a mal fait son travail.
       subcategories:
         - id: malfacon
           name: Qualité de la pose
-          hypothesis: la qualité de la pose de l'appareil
+          hypothesis: L'installateur a mal posé l'appareil.
         - id: installateur_indisponible
           name: Disponibilité
-          hypothesis: un installateur indisponible ou difficile à trouver
+          hypothesis: Le client ne trouve pas d'installateur disponible.
     - id: documentation
       name: Notice / documentation
-      hypothesis: la notice ou la documentation
+      hypothesis: Le client parle de la notice.
       subcategories:
         - id: notice_peu_claire
           name: Notice peu claire
-          hypothesis: une notice difficile à comprendre
+          hypothesis: La notice est difficile à comprendre.
         - id: notice_manquante
           name: Notice manquante
-          hypothesis: une notice manquante ou introuvable
+          hypothesis: Le client n'a pas la notice.
     - id: prix
       name: Prix
-      hypothesis: le prix ou le rapport qualité-prix
+      hypothesis: Le client trouve que c'est trop cher.
       subcategories:
         - id: prix_produit
           name: Prix du produit
-          hypothesis: le prix d'achat du produit
+          hypothesis: Le produit est trop cher à l'achat.
         - id: cout_reparation
           name: Coût de la réparation
-          hypothesis: le coût de la réparation ou des pièces
+          hypothesis: La réparation coûte trop cher.
 
 # Marketing axis "Attitude": what the customer thinks of the brand and products, alone or against competitors
 attitude:
-  hypothesis_template: "{}"
   threshold: 0.7
   labels:
     - id: image_marque
@@ -237,7 +234,6 @@ attitude:
 
 # Marketing axis "Comportement": what the customer buys, no longer buys or plans to buy, and why
 behavior:
-  hypothesis_template: "{}"
   threshold: 0.7
   labels:
     - id: fidelite

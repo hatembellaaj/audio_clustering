@@ -25,7 +25,7 @@
     { tab: "dict", sel: "#recorrect", title: "Appliquer aux anciens enregistrements",
       text: "Vos changements servent aux prochains enregistrements. Ce bouton les applique aussi à toutes les transcriptions existantes, sans re-transcrire l'audio." },
     { tab: "admin", sel: "#admNew-category", title: "Ajouter une catégorie ou une sous-catégorie",
-      text: "Laissez « Nouvelle catégorie », ou choisissez la catégorie à laquelle rattacher une sous-catégorie. La description aide l'analyse à reconnaître le sujet ; sans elle, le nom est utilisé." },
+      text: "Laissez « Nouvelle catégorie », ou choisissez la catégorie à laquelle rattacher une sous-catégorie. La description est ce que l'analyse cherche dans l'appel : écrivez une phrase complète et précise. Sans elle, le nom est utilisé." },
     { tab: "admin", sel: "#admRows-category", title: "Modifier les catégories",
       text: "Changez un nom, une description ou un rattachement directement dans le tableau : c'est enregistré aussitôt. Décochez « Active » pour ne plus attribuer un élément, ou supprimez-le avec ✕." },
     { tab: "admin", sel: "#admNew-attitude, #admRows-attitude", title: "Gérer l'attitude et le comportement",

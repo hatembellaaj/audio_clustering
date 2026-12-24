@@ -1,0 +1,50 @@
+# Default descriptions before they became full sentences. Used once, by taxonomy.upgrade_descriptions(),
+# to recognise the ones nobody edited and replace them with the current defaults of labels.yml.
+intent:
+  panne: signaler une panne ou un appareil qui ne fonctionne pas
+  intervention: demander l'intervention d'un technicien ou du service après-vente
+  garantie: une question de garantie ou une pièce de rechange
+  information: obtenir des informations sur un produit ou son fonctionnement
+  installation: une question sur l'installation ou la mise en service d'un appareil
+  commande: suivre une commande ou une livraison
+  reclamation: se plaindre ou faire une réclamation
+  remerciement: remercier ou exprimer sa satisfaction
+  facturation: une question de facture, de prix ou de remboursement
+category:
+  qualite_produit: la qualité ou la fiabilité du produit
+  confort_chauffe: le confort, la température, l'eau chaude ou le chauffage
+  consommation: la consommation d'énergie ou d'électricité
+  bruit: le bruit de l'appareil
+  pilotage: l'application mobile, le thermostat ou le pilotage connecté
+  sav_delai: le service après-vente ou les délais d'intervention
+  accueil: l'accueil téléphonique ou le service client
+  installateur: le travail de l'installateur
+  documentation: la notice ou la documentation
+  prix: le prix ou le rapport qualité-prix
+subcategory:
+  panne_recurrente: une panne qui revient plusieurs fois
+  fuite: une fuite d'eau
+  piece_defectueuse: une pièce ou un composant défectueux
+  duree_de_vie: un appareil qui n'a pas duré assez longtemps
+  manque_eau_chaude: un manque d'eau chaude
+  chauffage_insuffisant: un chauffage qui ne chauffe pas assez
+  temperature_instable: une température instable ou difficile à régler
+  conso_elevee: une consommation d'électricité trop élevée
+  economies: des économies d'énergie
+  claquements: des claquements ou des craquements
+  ventilation: le bruit du ventilateur ou du compresseur
+  connexion: un problème de connexion ou d'appairage
+  application: l'utilisation de l'application mobile
+  programmation: la programmation ou le réglage du thermostat
+  delai_trop_long: un délai d'intervention trop long
+  rdv_non_honore: un technicien qui n'est pas venu au rendez-vous
+  probleme_non_resolu: un problème toujours présent après l'intervention
+  attente: le temps d'attente ou la difficulté à joindre le service
+  amabilite: l'amabilité ou l'écoute du conseiller
+  suivi_dossier: le suivi du dossier
+  malfacon: la qualité de la pose de l'appareil
+  installateur_indisponible: un installateur indisponible ou difficile à trouver
+  notice_peu_claire: une notice difficile à comprendre
+  notice_manquante: une notice manquante ou introuvable
+  prix_produit: le prix d'achat du produit
+  cout_reparation: le coût de la réparation ou des pièces

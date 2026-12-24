@@ -51,6 +51,9 @@ def startup() -> None:
     n = taxonomy.seed_from_yaml()
     if n:
         log.info("%s analysis labels loaded from %s", n, settings.labels_file)
+    n = taxonomy.upgrade_descriptions()
+    if n:
+        log.info("%s label descriptions turned into full sentences", n)
 
 
 # ---------------------------------------------------------------- helpers

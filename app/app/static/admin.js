@@ -2,7 +2,7 @@
 (() => {
   let labels = [];
   const URL = "/api/admin/labels";
-  const SENTENCE = "Décrivez chaque sous-catégorie par une phrase complète et précise, par exemple « Le client a trouvé moins cher ailleurs. » La description d'une catégorie ne sert que si elle n'a pas de sous-catégorie.";
+  const SENTENCE = "La description d'une catégorie ne sert ici que si elle n'a pas de sous-catégorie.";
   // Lists with two levels. kind / child: kinds of their categories and sub-categories
   const TREES = [
     { kind: "category", child: "subcategory", title: "Catégories", note: "Ce dont parle le client." },

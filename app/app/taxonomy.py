@@ -1,11 +1,12 @@
 """Intents, feedback categories and marketing axes (attitude, behavior), with their sub-categories.
 
 The database is the live copy, edited in the "Administration" tab. config/labels.yml only fills
-the lists that are empty when the app starts; it also holds the thresholds and hypothesis templates.
+the lists that are empty when the app starts; it also holds the thresholds.
 Labels are read from the database for each analysis, so an edit applies without a restart.
 """
 import re
 import unicodedata
+from pathlib import Path
 
 import yaml
 from sqlalchemy import select
@@ -75,6 +76,33 @@ def seed_from_yaml() -> int:
             s.rollback()
             return 0
     return n
+
+
+def upgrade_descriptions() -> int:
+    """Turn the descriptions of older databases ("une fuite d'eau") into full sentences, once.
+
+    Default ones become the current default. Edited ones are kept, inside the sentence that was
+    previously built around them at each analysis. Returns the number of labels changed."""
+    around = {INTENT: "Le client appelle pour {}.", CATEGORY: "Ce retour concerne {}.",
+              SUBCATEGORY: "Ce retour concerne {}."}
+    doc = _file()
+    current = {INTENT: {x["id"]: x["hypothesis"] for x in doc["intents"]["labels"]},
+               CATEGORY: {x["id"]: x["hypothesis"] for x in doc["feedback_categories"]["labels"]},
+               SUBCATEGORY: {x["id"]: x["hypothesis"] for c in doc["feedback_categories"]["labels"]
+                             for x in c.get("subcategories") or []}}
+    with open(Path(__file__).parent / "former_descriptions.yml", encoding="utf-8") as f:
+        former = yaml.safe_load(f)
+    with SessionLocal() as s:
+        rows = list(s.scalars(select(Label).where(Label.full_sentence.is_(None))))
+        for x in rows:
+            if x.kind in around:
+                if x.hypothesis == former[x.kind].get(x.key) and x.key in current[x.kind]:
+                    x.hypothesis = current[x.kind][x.key]
+                else:
+                    x.hypothesis = around[x.kind].replace("{}", x.hypothesis)
+            x.full_sentence = True
+        s.commit()
+    return len(rows)
 
 
 def all_labels(session) -> list[Label]:

@@ -21,6 +21,7 @@ def main() -> None:
         except OperationalError:
             time.sleep(2)
     taxonomy.seed_from_yaml()
+    taxonomy.upgrade_descriptions()
     conn = Redis.from_url(settings.redis_url)
     SimpleWorker(["audio"], connection=conn).work(with_scheduler=False)
 

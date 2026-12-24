@@ -136,11 +136,11 @@ so nothing needs training. The *description* is what the model compares with the
 
 - Changes apply to the next analysis, without a restart. Click **Ré-analyser tous les appels** to
   apply them to past recordings (analysis only, no re-transcription). A rename shows at once everywhere.
-- Sub-categories are only tested for the categories found in a recording, and one is assigned only
-  when its score reaches the threshold: a recording can have a category without a sub-category.
-- The marketing axes are tested on short passages (about 30 words), through their sub-categories: describe
-  each with a full, precise sentence ("Le client a trouvé moins cher ailleurs."). Nothing is assigned when no
-  passage reaches the threshold: most calls express no attitude or buying behaviour.
+- Each description is tested against short passages (about 30 words). Write a full, precise sentence
+  ("Il y a une fuite d'eau."): broad subjects ("la qualité du produit") match almost anything or nothing.
+- Nothing is assigned below the threshold, so a recording can have no intent or category at all.
+- A category is found through its own description or through one of its sub-categories. The categories of
+  the marketing axes are only found through their sub-categories.
   The matching passage is stored, shown in the recording view and exported.
 - Deleted items stay on past recordings until these are re-analysed.
 

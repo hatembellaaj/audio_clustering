@@ -114,6 +114,8 @@ class Label(Base):
     parent_id: Mapped[int | None] = mapped_column(ForeignKey("labels.id"), index=True)  # sub-category -> category
     name: Mapped[str] = mapped_column(String(255))
     hypothesis: Mapped[str] = mapped_column(Text)  # what the NLI model tests against the transcript
+    # empty on labels created before descriptions became full sentences (see taxonomy.upgrade_descriptions)
+    full_sentence: Mapped[bool | None] = mapped_column(Boolean, default=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)  # inactive: no longer assigned to recordings
     position: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
