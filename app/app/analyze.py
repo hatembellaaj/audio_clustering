@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 
 CHUNK_WORDS = 200
 PASSAGE_WORDS = 30
+BATCH = 16
 
 
 def _chunks(text: str, words: int = CHUNK_WORDS) -> list[str]:
@@ -73,63 +74,86 @@ def sentiment(chunks: list[str]) -> dict:
     return {"appreciation": round(appreciation, 2), "sentiment": label}
 
 
-def _scores(text: str, labels: list[dict], cfg: dict) -> dict[str, float]:
-    """Score of each label id on one text, independently of the other labels."""
-    if not labels:
-        return {}
-    out = _zero_shot_pipe()(
-        text,
-        candidate_labels=list(dict.fromkeys(l["hypothesis"] for l in labels)),
-        hypothesis_template=cfg.get("hypothesis_template", "{}"),
-        multi_label=True,
-    )
-    by_hypothesis = dict(zip(out["labels"], map(float, out["scores"])))
-    return {l["id"]: by_hypothesis[l["hypothesis"]] for l in labels}
-
-
 def zero_shot(chunks: list[str], cfg: dict) -> list[dict]:
     """Multi-label scores; each label keeps its best score over all chunks."""
     labels = cfg["labels"]
-    best = {l["id"]: 0.0 for l in labels}
+    if not labels:
+        return []
+    best = {l["hypothesis"]: 0.0 for l in labels}
     for chunk in chunks:
-        for key, score in _scores(chunk, labels, cfg).items():
-            best[key] = max(best[key], score)
+        out = _zero_shot_pipe()(
+            chunk,
+            candidate_labels=list(best),
+            hypothesis_template=cfg.get("hypothesis_template", "{}"),
+            multi_label=True,
+        )
+        for hyp, score in zip(out["labels"], out["scores"]):
+            best[hyp] = max(best[hyp], float(score))
     return sorted(
-        ({"id": l["id"], "name": l["name"], "score": round(best[l["id"]], 3)} for l in labels),
+        ({"id": l["id"], "name": l["name"], "score": round(best[l["hypothesis"]], 3)} for l in labels),
         key=lambda x: -x["score"],
     )
+
+
+def _entailment(passages: list[str], statements: list[str]) -> list[list[float]]:
+    """Probability that each passage implies each statement: one row per passage.
+
+    Unlike the zero-shot pipeline, which only weighs "implied" against "contradicted", this counts
+    the model's third answer, "unrelated". Without it, small talk matches nearly every statement.
+    """
+    import torch
+
+    model, tokenizer = _zero_shot_pipe().model, _zero_shot_pipe().tokenizer
+    implied = next(i for name, i in model.config.label2id.items() if name.lower().startswith("entail"))
+    rows = []
+    for passage in passages:
+        row = []
+        for i in range(0, len(statements), BATCH):
+            batch = statements[i:i + BATCH]
+            inputs = tokenizer([passage] * len(batch), batch, return_tensors="pt", padding=True,
+                               truncation="only_first").to(model.device)
+            with torch.inference_mode():
+                row += model(**inputs).logits.softmax(-1)[:, implied].tolist()
+        rows.append(row)
+    return rows
 
 
 def marketing_axis(passages: list[str], cfg: dict) -> tuple[dict, dict]:
     """Returns (kept, raw), each {"categories": [...], "subcategories": [...]}.
 
-    A category is kept when one passage reaches the threshold: most calls express no attitude or
-    buying behavior, so an empty result is normal. Sub-categories are only tested on the passages
-    where their category matched. They are often opposites (better / worse than a competitor), so
-    a passage gives its best one only.
+    Sub-categories are tested directly, because precise statements work much better with the model
+    than broad ones; a category is found through them (or through its own description if it has
+    none). Nothing is kept below the threshold: most calls express no attitude or buying behavior.
+    Sub-categories are often opposites (better / worse than a competitor), so a passage gives at
+    most one per category.
     """
     th = float(cfg.get("threshold", 0.5))
-    by_passage = [_scores(p, cfg["labels"], cfg) for p in passages]
-    cats, subs, kept_subs = [], [], set()
+    template = cfg.get("hypothesis_template", "{}")
+    tests = [(c, x) for c in cfg["labels"] for x in c["subcategories"] or [c]]
+    if not tests:
+        return {"categories": [], "subcategories": []}, {"categories": [], "subcategories": []}
+    rows = _entailment(passages, [template.replace("{}", x["hypothesis"]) for _, x in tests])
+
+    cats, subs, kept_cats, kept_subs = [], [], set(), set()
     for c in cfg["labels"]:
-        i = max(range(len(passages)), key=lambda n: by_passage[n][c["id"]])
-        cats.append({"id": c["id"], "name": c["name"], "score": round(by_passage[i][c["id"]], 3), "quote": passages[i]})
-        best: dict[str, tuple[float, str]] = {}
-        for passage, scores in zip(passages, by_passage):
-            if scores[c["id"]] < th or not c["subcategories"]:
-                continue
-            found = _scores(passage, c["subcategories"], cfg)
-            for key, score in found.items():
-                best[key] = max(best.get(key, (0.0, "")), (score, passage))
-            top = max(found, key=found.get)
-            if found[top] >= th:
-                kept_subs.add(top)
-        subs += [{"id": x["id"], "name": x["name"], "score": round(best[x["id"]][0], 3), "quote": best[x["id"]][1],
-                  "category_id": c["id"], "category_name": c["name"]}
-                 for x in c["subcategories"] if x["id"] in best]
+        own = [n for n, (parent, _) in enumerate(tests) if parent is c]
+        for row in rows:
+            top = max(own, key=row.__getitem__)
+            if row[top] >= th:
+                kept_cats.add(c["id"])
+                kept_subs.add(tests[top][1]["id"])
+        found = []
+        for n in own:
+            score, i = max((row[n], -i) for i, row in enumerate(rows))
+            found.append({"id": tests[n][1]["id"], "name": tests[n][1]["name"],
+                          "score": round(score, 3), "quote": passages[-i]})
+        best = max(found, key=lambda x: x["score"])
+        cats.append({**best, "id": c["id"], "name": c["name"]})
+        if c["subcategories"]:
+            subs += [{**x, "category_id": c["id"], "category_name": c["name"]} for x in found]
     cats.sort(key=lambda x: -x["score"])
     subs.sort(key=lambda x: -x["score"])
-    kept = {"categories": [x for x in cats if max(s[x["id"]] for s in by_passage) >= th],
+    kept = {"categories": [x for x in cats if x["id"] in kept_cats],
             "subcategories": [x for x in subs if x["id"] in kept_subs]}
     return kept, {"categories": cats, "subcategories": subs}
 

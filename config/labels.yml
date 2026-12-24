@@ -8,6 +8,8 @@
 #   id             stable key stored in the database
 #   name           what the UI shows
 #   hypothesis     French phrase the NLI model tests against the transcript
+#                  (attitude and behavior: a full, precise sentence; the one of a category is only used
+#                  when it has no sub-categories)
 #   subcategories  (optional, not for intents) same fields
 
 intents:
@@ -167,148 +169,142 @@ feedback_categories:
 
 # Marketing axis "Attitude": what the customer thinks of the brand and products, alone or against competitors
 attitude:
-  hypothesis_template: "Le client exprime {}."
-  threshold: 0.8        # stricter than above: no label at all is better than a wrong one
+  hypothesis_template: "{}"
+  threshold: 0.7
   labels:
     - id: image_marque
       name: Image de la marque
-      hypothesis: une opinion sur une marque
+      hypothesis: Le client donne son avis sur la marque.
       subcategories:
         - id: confiance
           name: Confiance / bonne réputation
-          hypothesis: sa confiance dans une marque
+          hypothesis: Le client a confiance dans la marque.
         - id: attachement
           name: Attachement à la marque
-          hypothesis: son attachement à une marque
+          hypothesis: Le client est attaché à la marque.
         - id: mefiance
           name: Méfiance / perte de confiance
-          hypothesis: sa méfiance ou sa perte de confiance envers une marque
+          hypothesis: Le client se méfie de la marque.
         - id: marque_en_declin
           name: "« C'était mieux avant »"
-          hypothesis: l'idée qu'une marque était meilleure avant
+          hypothesis: La marque était meilleure avant.
     - id: jugement_produit
       name: Jugement sur les produits
-      hypothesis: une opinion sur la qualité d'un produit
+      hypothesis: Le client donne son avis sur le produit.
       subcategories:
         - id: produit_apprecie
           name: Produit apprécié
-          hypothesis: sa satisfaction à propos d'un produit
+          hypothesis: Le client aime son appareil.
         - id: produit_critique
           name: Produit critiqué
-          hypothesis: sa déception à propos d'un produit
-        - id: avis_mitige
-          name: Avis mitigé
-          hypothesis: un avis partagé, avec du bon et du mauvais
+          hypothesis: Le produit est de mauvaise qualité.
     - id: comparaison
       name: Comparaison avec la concurrence
-      hypothesis: une comparaison entre deux marques
+      hypothesis: Le client compare deux marques.
       subcategories:
         - id: thermor_meilleur
           name: Thermor meilleur
-          hypothesis: l'idée que Thermor est meilleur que ses concurrents
+          hypothesis: Thermor est meilleur que les autres marques.
         - id: thermor_equivalent
           name: Thermor équivalent
-          hypothesis: l'idée que Thermor et ses concurrents se valent
+          hypothesis: Thermor et l'autre marque se valent.
         - id: thermor_moins_bon
           name: Thermor moins bon
-          hypothesis: l'idée que Thermor est moins bon que ses concurrents
+          hypothesis: Une autre marque est meilleure que Thermor.
     - id: valeur
       name: Rapport qualité-prix perçu
-      hypothesis: une opinion sur le prix d'une marque ou d'un produit
+      hypothesis: Le client donne son avis sur le prix.
       subcategories:
         - id: bon_rapport
           name: Bon rapport qualité-prix
-          hypothesis: l'idée que le prix est justifié
+          hypothesis: Le prix est justifié.
         - id: trop_cher
           name: Trop cher
-          hypothesis: l'idée que le prix est trop élevé
+          hypothesis: Le prix est trop élevé.
         - id: moins_cher_ailleurs
           name: Moins cher à la concurrence
-          hypothesis: l'idée qu'une autre marque est moins chère
+          hypothesis: Le client a trouvé moins cher ailleurs.
     - id: recommandation
       name: Recommandation
-      hypothesis: l'intention de recommander ou de déconseiller une marque ou un produit
+      hypothesis: Le client recommande ou déconseille la marque.
       subcategories:
         - id: recommande
           name: Recommande
-          hypothesis: sa volonté de recommander une marque ou un produit
+          hypothesis: Le client conseille la marque à son entourage.
         - id: deconseille
           name: Déconseille
-          hypothesis: sa volonté de déconseiller une marque ou un produit
+          hypothesis: Le client déconseille d'acheter cette marque.
 
 # Marketing axis "Comportement": what the customer buys, no longer buys or plans to buy, and why
 behavior:
-  hypothesis_template: "Le client évoque {}."
-  threshold: 0.8        # stricter than above: no label at all is better than a wrong one
+  hypothesis_template: "{}"
+  threshold: 0.7
   labels:
     - id: fidelite
       name: Fidélité / rachat
-      hypothesis: sa fidélité à une marque ou à un produit
+      hypothesis: Le client est fidèle à la marque.
       subcategories:
         - id: achat_exclusif
           name: Achat exclusif
-          hypothesis: le fait de n'acheter qu'une seule marque ou qu'un seul produit
+          hypothesis: Le client n'achète qu'une seule marque.
         - id: rachat
           name: Rachat de la même marque
-          hypothesis: le rachat d'un appareil de la même marque
+          hypothesis: Le client a acheté de nouveau la même marque.
         - id: client_ancien
           name: Client de longue date
-          hypothesis: le fait d'être équipé de la même marque depuis longtemps
+          hypothesis: Le client est équipé de la même marque depuis de nombreuses années.
     - id: abandon
       name: Arrêt d'achat
-      hypothesis: sa décision de ne plus acheter une marque ou un produit
+      hypothesis: Le client n'achète plus cette marque ou ce produit.
       subcategories:
         - id: abandon_qualite
           name: À cause de la qualité / des pannes
-          hypothesis: l'arrêt de ses achats à cause de pannes ou d'une mauvaise qualité
+          hypothesis: Le client a arrêté d'acheter car le produit tombe en panne.
         - id: abandon_sav
           name: À cause du SAV
-          hypothesis: l'arrêt de ses achats à cause du service après-vente
+          hypothesis: Le client a arrêté d'acheter car le service après-vente est mauvais.
         - id: abandon_prix
           name: À cause du prix
-          hypothesis: l'arrêt de ses achats à cause du prix
+          hypothesis: Le client a arrêté d'acheter car le produit est trop cher.
         - id: abandon_disponibilite
           name: À cause de la disponibilité / des délais
-          hypothesis: l'arrêt de ses achats à cause d'un produit indisponible ou de délais de livraison
+          hypothesis: Le client a arrêté d'acheter car le produit est en rupture de stock.
     - id: changement
       name: Changement de marque
-      hypothesis: un changement de marque
+      hypothesis: Le client change de marque.
       subcategories:
         - id: vers_concurrent
           name: Parti vers un concurrent
-          hypothesis: l'achat d'une marque concurrente à la place de Thermor
+          hypothesis: Le client a acheté une autre marque que Thermor.
         - id: vers_thermor
           name: Venu vers Thermor
-          hypothesis: l'achat de Thermor à la place d'une autre marque
+          hypothesis: Le client est passé d'une autre marque à Thermor.
         - id: envisage_changement
           name: Envisage de changer
-          hypothesis: l'idée de changer de marque au prochain achat
+          hypothesis: Le client achètera une autre marque la prochaine fois.
     - id: projet
       name: Projet d'achat
-      hypothesis: un projet d'achat
+      hypothesis: Le client veut acheter un appareil.
       subcategories:
         - id: remplacement
           name: Remplacement d'un appareil
-          hypothesis: le remplacement d'un ancien appareil
+          hypothesis: Le client veut remplacer son ancien appareil.
         - id: nouvel_equipement
           name: Nouvel équipement / travaux
-          hypothesis: l'achat d'un appareil pour des travaux ou un logement neuf
-        - id: hesitation
-          name: Hésitation entre plusieurs marques
-          hypothesis: une hésitation entre plusieurs marques ou produits
+          hypothesis: Le client équipe un logement neuf ou en travaux.
     - id: critere_choix
       name: Critère de choix
-      hypothesis: la raison pour laquelle il choisit une marque ou un produit
+      hypothesis: Le client explique pourquoi il a choisi ce produit.
       subcategories:
         - id: choix_prix
           name: Prix / promotion
-          hypothesis: un achat motivé par le prix ou une promotion
+          hypothesis: Le client a acheté ce produit en promotion.
         - id: choix_professionnel
           name: Conseil d'un professionnel
-          hypothesis: un achat conseillé par un installateur ou un vendeur
+          hypothesis: Un installateur a conseillé cette marque au client.
         - id: choix_avis
           name: Avis / bouche-à-oreille
-          hypothesis: un achat motivé par des avis ou par l'entourage
+          hypothesis: Le client a choisi ce produit grâce aux avis ou à son entourage.
         - id: choix_performance
           name: Performance / économies d'énergie
-          hypothesis: un achat motivé par les performances ou les économies d'énergie
+          hypothesis: Le client a choisi ce produit pour ses performances ou ses économies d'énergie.

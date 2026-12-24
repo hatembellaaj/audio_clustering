@@ -2,11 +2,12 @@
 (() => {
   let labels = [];
   const URL = "/api/admin/labels";
+  const SENTENCE = "Décrivez chaque sous-catégorie par une phrase complète et précise, par exemple « Le client a trouvé moins cher ailleurs. » La description d'une catégorie ne sert que si elle n'a pas de sous-catégorie.";
   // Lists with two levels. kind / child: kinds of their categories and sub-categories
   const TREES = [
     { kind: "category", child: "subcategory", title: "Catégories", note: "Ce dont parle le client." },
-    { kind: "attitude", child: "attitude_sub", title: "Attitude", note: "Ce que le client pense de la marque et des produits, seuls ou face à la concurrence." },
-    { kind: "behavior", child: "behavior_sub", title: "Comportement", note: "Ce que le client achète, n'achète plus ou compte acheter, et pourquoi." },
+    { kind: "attitude", child: "attitude_sub", title: "Attitude", note: "Ce que le client pense de la marque et des produits, seuls ou face à la concurrence. " + SENTENCE },
+    { kind: "behavior", child: "behavior_sub", title: "Comportement", note: "Ce que le client achète, n'achète plus ou compte acheter, et pourquoi. " + SENTENCE },
   ];
   const treeOf = (kind) => TREES.find((t) => t.kind === kind || t.child === kind);
   const byKind = (kind) => labels.filter((x) => x.kind === kind);
