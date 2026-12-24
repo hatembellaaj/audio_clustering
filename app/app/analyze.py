@@ -111,7 +111,12 @@ def classify(passages: list[str], cfg: dict, axis: bool = False) -> tuple[dict, 
              for x in ([] if axis and c.get("subcategories") else [c]) + (c.get("subcategories") or [])]
     if not tests:
         return {"categories": [], "subcategories": []}, {"categories": [], "subcategories": []}
-    rows = _entailment(passages, [x["hypothesis"] for _, x in tests])
+    # A description may hold several wordings, separated by " / ": the best one counts
+    wordings = [[w.strip() for w in x["hypothesis"].split(" / ") if w.strip()] or [x["name"]] for _, x in tests]
+    rows = []
+    for scores in _entailment(passages, [w for group in wordings for w in group]):
+        it = iter(scores)
+        rows.append([max(next(it) for _ in group) for group in wordings])
 
     cats, subs, kept_cats, kept_subs = [], [], set(), set()
     for c in cfg["labels"]:

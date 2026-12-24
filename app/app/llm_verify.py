@@ -7,6 +7,7 @@ It must not rephrase, summarise or add content. Guardrails enforce that:
 * the model answers in a strict JSON schema, one entry per segment index;
 * a proposal is refused when it differs too much from the original (similarity below
   LLM_MIN_SIMILARITY) or changes the length a lot: the original segment is kept;
+* a proposal that adds or removes more than MAX_WORD_GAP words in one place is refused too;
 * every accepted / refused change is stored, so reviewers can audit what the LLM did.
 
 If Ollama is unreachable the pipeline continues without verification (status "skipped").
@@ -57,6 +58,9 @@ SCHEMA = {
     },
     "required": ["segments"],
 }
+
+
+MAX_WORD_GAP = 2  # words one correction may add or remove ("mes contents" -> "mécontent" removes 1)
 
 
 class LLMUnavailable(Exception):
@@ -113,6 +117,11 @@ def _accept(orig: str, new: str) -> tuple[bool, str]:
         return False, f"trop différent ({sim:.0f} %)"
     if len(orig) > 20 and not 0.7 <= len(new) / len(orig) <= 1.4:
         return False, "longueur trop modifiée"
+    # In a long segment, a whole clause can go missing while the text stays similar overall
+    for before, after in _word_diff(orig, new):
+        gap = len(after.split()) - len(before.split())
+        if abs(gap) > MAX_WORD_GAP:
+            return False, f"{abs(gap)} mots {'ajoutés' if gap > 0 else 'supprimés'} d'affilée"
     return True, ""
 
 
